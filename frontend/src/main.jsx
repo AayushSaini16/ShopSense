@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 
 import "./index.css";
 
@@ -9,11 +10,15 @@ import ShopProvider from "./context/ShopProvider.jsx";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
 
-    <ShopProvider>
+    <BrowserRouter>
 
-      <App />
+      <ShopProvider>
 
-    </ShopProvider>
+        <App />
+
+      </ShopProvider>
+
+    </BrowserRouter>
 
   </StrictMode>
 );

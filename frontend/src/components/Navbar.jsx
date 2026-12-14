@@ -5,6 +5,8 @@ import {
   User,
 } from "lucide-react";
 
+import { Link } from "react-router-dom";
+
 import useShop from "../hooks/useShop";
 
 function Navbar() {
@@ -20,17 +22,20 @@ function Navbar() {
 
           {/* Logo */}
 
-          <div className="text-3xl font-bold tracking-tight">
+            <Link
+            to="/"
+            className="text-3xl font-bold tracking-tight"
+            >
 
             <span className="text-blue-600">
-              Shop
+                Shop
             </span>
 
             <span className="text-gray-900">
-              Sense
+                Sense
             </span>
 
-          </div>
+            </Link>
 
           {/* Desktop Search Bar */}
 
@@ -60,47 +65,47 @@ function Navbar() {
 
             {/* Wishlist */}
 
-            <button
-              type="button"
-              aria-label={`Wishlist, ${wishlistCount} products`}
-              className="relative text-gray-600 hover:text-red-500 transition cursor-pointer"
-            >
+<Link
+  to="/wishlist"
+  aria-label={`Wishlist, ${wishlistCount} products`}
+  className="relative text-gray-600 hover:text-red-500 transition cursor-pointer"
+>
 
-              <Heart size={24} />
+  <Heart size={24} />
 
-              {wishlistCount > 0 && (
+  {wishlistCount > 0 && (
 
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
+    <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
 
-                  {wishlistCount}
+      {wishlistCount}
 
-                </span>
+    </span>
 
-              )}
+  )}
 
-            </button>
+</Link>
 
             {/* Shopping Cart */}
 
-            <button
-              type="button"
-              aria-label={`Shopping cart, ${cartCount} items`}
-              className="relative text-gray-600 hover:text-blue-600 transition cursor-pointer"
-            >
+<Link
+  to="/cart"
+  aria-label={`Shopping cart, ${cartCount} items`}
+  className="relative text-gray-600 hover:text-blue-600 transition cursor-pointer"
+>
 
-              <ShoppingCart size={24} />
+  <ShoppingCart size={24} />
 
-              {cartCount > 0 && (
+  {cartCount > 0 && (
 
-                <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
+    <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
 
-                  {cartCount}
+      {cartCount}
 
-                </span>
+    </span>
 
-              )}
+  )}
 
-            </button>
+</Link>
 
             {/* Login */}
 
