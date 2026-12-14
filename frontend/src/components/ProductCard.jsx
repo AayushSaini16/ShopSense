@@ -1,9 +1,19 @@
 import { Heart, ShoppingCart, Star } from "lucide-react";
+
 import formatPrice from "../utils/formatPrice";
+import useShop from "../hooks/useShop";
 
 function ProductCard({ product }) {
 
   const {
+    addToCart,
+    toggleWishlist,
+    isWishlisted,
+    cart,
+  } = useShop();
+
+  const {
+    id,
     name,
     brand,
     price,
@@ -19,6 +29,12 @@ function ProductCard({ product }) {
           ((originalPrice - price) / originalPrice) * 100
         )
       : 0;
+
+  const wishlisted = isWishlisted(id);
+
+  const cartItem = cart.find(
+    (item) => item.id === id
+  );
 
   return (
     <article className="group bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300">
@@ -46,11 +62,25 @@ function ProductCard({ product }) {
 
         <button
           type="button"
-          aria-label={`Add ${name} to wishlist`}
-          disabled
-          className="absolute top-3 right-3 bg-white p-2 rounded-full shadow-md"
+          onClick={() => toggleWishlist(product)}
+          aria-label={
+            wishlisted
+              ? `Remove ${name} from wishlist`
+              : `Add ${name} to wishlist`
+          }
+          aria-pressed={wishlisted}
+          className="absolute top-3 right-3 bg-white p-2 rounded-full shadow-md cursor-pointer hover:scale-110 transition"
         >
-          <Heart size={20} className="text-gray-600" />
+
+          <Heart
+            size={20}
+            className={
+              wishlisted
+                ? "text-red-500 fill-red-500"
+                : "text-gray-600 hover:text-red-500"
+            }
+          />
+
         </button>
 
       </div>
@@ -105,13 +135,15 @@ function ProductCard({ product }) {
 
         <button
           type="button"
-          disabled
-          className="w-full mt-5 bg-blue-600 text-white py-3 rounded-xl flex items-center justify-center gap-2 font-medium"
+          onClick={() => addToCart(product)}
+          className="w-full mt-5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white py-3 rounded-xl flex items-center justify-center gap-2 font-medium cursor-pointer transition-all"
         >
 
           <ShoppingCart size={18} />
 
-          Add to Cart
+          {cartItem
+            ? `Add More (${cartItem.quantity} in cart)`
+            : "Add to Cart"}
 
         </button>
 
