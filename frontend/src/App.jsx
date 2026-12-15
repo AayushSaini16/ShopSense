@@ -1,72 +1,124 @@
 import { Routes, Route, Link } from "react-router-dom";
 
+import { Toaster } from "react-hot-toast";
+
 import Navbar from "./components/Navbar.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 
 import Home from "./pages/Home.jsx";
 import Cart from "./pages/Cart.jsx";
 import Wishlist from "./pages/Wishlist.jsx";
 import ProductDetails from "./pages/ProductDetails.jsx";
-import ScrollToTop from "./components/ScrollToTop.jsx";
+
+import Footer from "./components/Footer.jsx";
+
 
 function App() {
 
   return (
 
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
 
       <ScrollToTop />
 
+      {/* Global Toast Notifications */}
+
+      <Toaster
+        position="top-right"
+        reverseOrder={false}
+        gutter={12}
+        containerStyle={{
+          top: 100,
+          right: 20,
+        }}
+        toastOptions={{
+          duration: 2500,
+
+          style: {
+            background: "#ffffff",
+            color: "#111827",
+            padding: "16px",
+            borderRadius: "12px",
+            fontSize: "14px",
+            fontWeight: "500",
+            border: "1px solid #e5e7eb",
+          },
+
+          success: {
+            iconTheme: {
+              primary: "#16a34a",
+              secondary: "#ffffff",
+            },
+          },
+
+          error: {
+            iconTheme: {
+              primary: "#dc2626",
+              secondary: "#ffffff",
+            },
+          },
+        }}
+      />
+
+
       <Navbar />
 
-      <Routes>
 
-        <Route
-          path="/"
-          element={<Home />}
-        />
+      <div className="flex-1">
 
-        <Route
-          path="/products/:id"
-          element={<ProductDetails />}
-        />
+        <Routes>
 
-        <Route
-          path="/cart"
-          element={<Cart />}
-        />
+          <Route
+            path="/"
+            element={<Home />}
+          />
 
-        <Route
-          path="/wishlist"
-          element={<Wishlist />}
-        />
+          <Route
+            path="/products/:id"
+            element={<ProductDetails />}
+          />
 
-        <Route
-          path="*"
-          element={
+          <Route
+            path="/cart"
+            element={<Cart />}
+          />
 
-            <main className="text-center py-24 px-6">
+          <Route
+            path="/wishlist"
+            element={<Wishlist />}
+          />
 
-              <h1 className="text-6xl font-bold text-blue-600">
-                404
-              </h1>
+          <Route
+            path="*"
+            element={
 
-              <p className="text-xl mt-5 text-gray-600">
-                Page not found
-              </p>
+              <main className="text-center py-24 px-6">
 
-              <Link
-                to="/"
-                className="inline-block mt-6 bg-blue-600 text-white px-6 py-3 rounded-xl"
-              >
-                Return Home
-              </Link>
+                <h1 className="text-6xl font-bold text-blue-600">
+                  404
+                </h1>
 
-            </main>
+                <p className="text-xl mt-5 text-gray-600">
+                  Page not found
+                </p>
 
-          }
-        />
+                <Link
+                  to="/"
+                  className="inline-block mt-6 bg-blue-600 text-white px-6 py-3 rounded-xl"
+                >
+                  Return Home
+                </Link>
 
-      </Routes>
+              </main>
+
+            }
+          />
+
+        </Routes>
+
+      </div>
+
+      <Footer />
 
     </div>
 

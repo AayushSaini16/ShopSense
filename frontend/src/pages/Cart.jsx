@@ -45,6 +45,18 @@ function Cart() {
 
   const finalTotal = cartTotal + deliveryCharge;
 
+  function handleClearCart() {
+
+  const confirmed = window.confirm(
+    "Are you sure you want to remove all products from your cart?"
+  );
+
+  if (confirmed) {
+    clearCart();
+  }
+
+}
+
   // Empty cart
 
   if (cart.length === 0) {
@@ -97,11 +109,12 @@ function Cart() {
         </h1>
 
         <button
-          onClick={clearCart}
-          className="text-red-500 hover:text-red-700 font-medium cursor-pointer"
-        >
-          Clear Cart
-        </button>
+  type="button"
+  onClick={handleClearCart}
+  className="text-red-500 hover:text-red-700 font-medium cursor-pointer"
+>
+  Clear Cart
+</button>
 
       </div>
 
