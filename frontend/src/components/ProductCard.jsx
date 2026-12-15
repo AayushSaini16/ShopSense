@@ -4,6 +4,7 @@ import formatPrice from "../utils/formatPrice";
 import useShop from "../hooks/useShop";
 import calculateDiscount from "../utils/calculateDiscount";
 import { Link } from "react-router-dom";
+import ProductImage from "./ProductImage.jsx";
 
 function ProductCard({ product }) {
 
@@ -48,11 +49,11 @@ function ProductCard({ product }) {
   className="block w-full h-full"
 >
 
-  <img
+  <ProductImage
     src={image}
     alt={name}
-    loading="lazy"
-    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+    className="w-full h-full"
+    imageClassName="group-hover:scale-105"
   />
 
 </Link>

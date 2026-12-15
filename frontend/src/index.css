@@ -1,10 +1,73 @@
 @import "tailwindcss";
 
+
 html {
   scroll-behavior: smooth;
 }
 
+
 body {
   margin: 0;
+  min-width: 320px;
+
   font-family: Arial, Helvetica, sans-serif;
+
+  background-color: #f9fafb;
+  color: #111827;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+
+::selection {
+  background-color: #bfdbfe;
+  color: #1e3a8a;
+}
+
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
+
+  }
+
 }

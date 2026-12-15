@@ -5,20 +5,30 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 
 import App from "./App.jsx";
+
 import ShopProvider from "./context/ShopProvider.jsx";
 
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
+
+
 createRoot(document.getElementById("root")).render(
+
   <StrictMode>
 
-    <BrowserRouter>
+    <ErrorBoundary>
 
-      <ShopProvider>
+      <BrowserRouter>
 
-        <App />
+        <ShopProvider>
 
-      </ShopProvider>
+          <App />
 
-    </BrowserRouter>
+        </ShopProvider>
+
+      </BrowserRouter>
+
+    </ErrorBoundary>
 
   </StrictMode>
+
 );

@@ -15,7 +15,7 @@ function FilterSidebar({
 
   return (
 
-    <aside className="bg-white border border-gray-200 rounded-2xl p-6 lg:sticky lg:top-28">
+    <aside className="bg-white border border-gray-200 rounded-2xl p-6">
 
       {/* Filter Heading */}
 

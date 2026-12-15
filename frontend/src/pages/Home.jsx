@@ -1,9 +1,13 @@
-import { useMemo } from "react";
-
+import { useMemo, useState } from "react";
 
 import { useSearchParams } from "react-router-dom";
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
 
-import { SearchX } from "lucide-react";
+import {
+  SearchX,
+  SlidersHorizontal,
+  ChevronDown,
+} from "lucide-react";
 
 import HeroBanner from "../components/HeroBanner.jsx";
 import Categories from "../components/Categories.jsx";
@@ -20,6 +24,9 @@ import RecentlyViewed from "../components/RecentlyViewed.jsx";
 
 function Home() {
 
+  const [showFilters, setShowFilters] =
+  useState(false);
+
   const [searchParams, setSearchParams] =
     useSearchParams();
 
@@ -27,6 +34,12 @@ function Home() {
 
   const searchQuery =
     searchParams.get("q") || "";
+
+  useDocumentTitle(
+  searchQuery.trim()
+    ? `Search: ${searchQuery.trim()}`
+    : ""
+);
 
   const selectedCategory =
     searchParams.get("category") || "All";
@@ -193,14 +206,65 @@ function Home() {
 
           {/* Filter Sidebar */}
 
-          <FilterSidebar
-            minPrice={minPrice}
-            maxPrice={maxPrice}
-            minRating={minRating}
-            minDiscount={minDiscount}
-            onFilterChange={handleFilterChange}
-            onClearFilters={resetSidebarFilters}
-          />
+          {/* Responsive Filter Section */}
+
+<div className="lg:sticky lg:top-28">
+
+  {/* Mobile Filter Button */}
+
+  <button
+    type="button"
+    onClick={() =>
+      setShowFilters((prev) => !prev)
+    }
+    aria-expanded={showFilters}
+    aria-controls="product-filters"
+    className="lg:hidden w-full flex items-center justify-between bg-white border border-gray-200 rounded-xl px-5 py-4 cursor-pointer"
+  >
+
+    <span className="flex items-center gap-3 font-semibold">
+
+      <SlidersHorizontal size={20} />
+
+      Filters
+
+    </span>
+
+    <ChevronDown
+      size={20}
+      className={
+        showFilters
+          ? "rotate-180 transition-transform"
+          : "transition-transform"
+      }
+    />
+
+  </button>
+
+
+  {/* Filter Sidebar */}
+
+  <div
+    id="product-filters"
+    className={
+      showFilters
+        ? "block mt-4 lg:mt-0"
+        : "hidden lg:block"
+    }
+  >
+
+    <FilterSidebar
+      minPrice={minPrice}
+      maxPrice={maxPrice}
+      minRating={minRating}
+      minDiscount={minDiscount}
+      onFilterChange={handleFilterChange}
+      onClearFilters={resetSidebarFilters}
+    />
+
+  </div>
+
+</div>
 
           {/* Product Results */}
 

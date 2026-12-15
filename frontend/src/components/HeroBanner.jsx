@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import ProductImage from "./ProductImage.jsx";
 
 function HeroBanner() {
   return (
@@ -12,7 +13,7 @@ function HeroBanner() {
           <div className="text-white max-w-lg">
 
             <span className="inline-block bg-white/20 text-sm font-medium px-4 py-2 rounded-full mb-5">
-              Summer Collection 2026
+              Explore New Arrivals
             </span>
 
             <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-5">
@@ -37,13 +38,14 @@ function HeroBanner() {
           </div>
 
           {/* Right Section */}
-          <div className="mt-8 md:mt-0">
+          <div className="mt-8 md:mt-0 w-full max-w-80">
 
-            <img
-              src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop"
-              alt="Red sports shoes"
-              className="w-80 h-72 object-cover rounded-2xl shadow-2xl"
-            />
+            <ProductImage
+  src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop"
+  alt="Red sports shoes"
+  loading="eager"
+  className="w-full max-w-80 h-72 rounded-2xl shadow-2xl"
+/>
 
           </div>
 

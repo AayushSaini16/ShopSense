@@ -11,8 +11,12 @@ import {
 
 import useShop from "../hooks/useShop";
 import formatPrice from "../utils/formatPrice";
+import ProductImage from "../components/ProductImage.jsx";
+import useDocumentTitle from "../hooks/useDocumentTitle.js";  
 
 function Cart() {
+
+  useDocumentTitle("Shopping Cart");
 
   const {
     cart,
@@ -133,11 +137,11 @@ function Cart() {
 
               {/* Product Image */}
 
-              <img
-                src={item.image}
-                alt={item.name}
-                className="w-full sm:w-36 h-36 object-cover rounded-xl"
-              />
+              <ProductImage
+  src={item.image}
+  alt={item.name}
+  className="w-full sm:w-36 h-36 rounded-xl shrink-0"
+/>
 
               {/* Product Details */}
 

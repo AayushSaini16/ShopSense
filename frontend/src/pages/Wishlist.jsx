@@ -5,7 +5,11 @@ import { Heart, ArrowLeft } from "lucide-react";
 import useShop from "../hooks/useShop";
 import ProductCard from "../components/ProductCard.jsx";
 
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
+
 function Wishlist() {
+
+  useDocumentTitle("My Wishlist");
 
   const { wishlist, wishlistCount } = useShop();
 

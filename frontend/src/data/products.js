@@ -164,8 +164,7 @@ const products = [
     originalPrice: 5499,
     rating: 4.4,
     reviews: 970,
-    description:
-  "Performance training shoes designed for running, gym workouts and sports activities with supportive cushioning.",
+    
     image:
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&auto=format&fit=crop",
   },

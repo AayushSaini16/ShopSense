@@ -6,6 +6,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+import ProductImage from "../components/ProductImage.jsx";
+
 import RelatedProducts from "../components/RelatedProducts.jsx";
 
 import RecentlyViewed from "../components/RecentlyViewed.jsx";
@@ -13,6 +15,8 @@ import RecentlyViewed from "../components/RecentlyViewed.jsx";
 import {
   addRecentlyViewed,
 } from "../utils/recentlyViewed.js";
+
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
 
 import {
   ArrowLeft,
@@ -41,6 +45,10 @@ function ProductDetails() {
   const product = products.find(
     (item) => String(item.id) === id
   );
+
+useDocumentTitle(
+  product?.name ?? "Product Not Found"
+);
 
   // Invalid product handling
 
@@ -205,15 +213,13 @@ useEffect(() => {
 
           <div className="relative">
 
-            <div className="overflow-hidden rounded-2xl bg-gray-100">
-
-              <img
-                src={image}
-                alt={name}
-                className="w-full h-80 md:h-[480px] object-cover hover:scale-105 transition-transform duration-500"
-              />
-
-            </div>
+            <ProductImage
+  src={image}
+  alt={name}
+  loading="eager"
+  className="w-full h-80 md:h-[480px] rounded-2xl"
+  imageClassName="hover:scale-105"
+/>
 
 
             {/* Discount Badge */}
