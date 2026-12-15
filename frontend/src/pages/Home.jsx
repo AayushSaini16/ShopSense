@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+
 import { useSearchParams } from "react-router-dom";
 
 import { SearchX } from "lucide-react";
@@ -14,6 +15,8 @@ import products from "../data/products.js";
 import useDebounce from "../hooks/useDebounce";
 
 import filterProducts from "../utils/filterProducts.js";
+
+import RecentlyViewed from "../components/RecentlyViewed.jsx";
 
 function Home() {
 
@@ -371,7 +374,21 @@ function Home() {
 
       </section>
 
+      {/* Recently Viewed Products */}
+
+      {searchParams.toString() === "" && (
+
+        <div className="max-w-7xl mx-auto px-6">
+
+          <RecentlyViewed />
+
+        </div>
+
+      )}
+
     </main>
+
+    
 
   );
 }

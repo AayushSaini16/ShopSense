@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import {
   Link,
   useParams,
   useNavigate,
 } from "react-router-dom";
+
+import RelatedProducts from "../components/RelatedProducts.jsx";
+
+import RecentlyViewed from "../components/RecentlyViewed.jsx";
+
+import {
+  addRecentlyViewed,
+} from "../utils/recentlyViewed.js";
 
 import {
   ArrowLeft,
@@ -119,6 +127,14 @@ function ProductView({ product }) {
   );
 
   const subtotal = price * quantity;
+
+  // Record product viewing history
+
+useEffect(() => {
+
+  addRecentlyViewed(id);
+
+}, [id]);
 
 
   // Increase selected quantity
@@ -470,6 +486,20 @@ function ProductView({ product }) {
         </div>
 
       </div>
+
+       {/* Related Products */}
+
+      <RelatedProducts
+        currentProduct={product}
+      />
+
+
+      {/* Recently Viewed Products */}
+
+      <RecentlyViewed
+        key={id}
+        currentProductId={id}
+      />
 
     </main>
 
