@@ -1,111 +1,99 @@
+import { Link } from "react-router-dom";
+
 import {
-  Search,
   ShoppingCart,
   Heart,
   User,
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
-
 import useShop from "../hooks/useShop";
+
+import SearchBar from "./SearchBar.jsx";
 
 function Navbar() {
 
   const { cartCount, wishlistCount } = useShop();
 
   return (
+
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
 
       <div className="max-w-7xl mx-auto px-6 py-4">
 
-        <div className="flex items-center justify-between gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 md:gap-6">
 
           {/* Logo */}
 
-            <Link
+          <Link
             to="/"
-            className="text-3xl font-bold tracking-tight"
-            >
+            className="text-3xl font-bold tracking-tight order-1"
+          >
 
             <span className="text-blue-600">
-                Shop
+              Shop
             </span>
 
             <span className="text-gray-900">
-                Sense
+              Sense
             </span>
 
-            </Link>
+          </Link>
 
-          {/* Desktop Search Bar */}
+          {/* Search Bar */}
 
-          <div className="hidden md:flex flex-1 max-w-2xl">
+          <div className="w-full md:flex-1 md:max-w-2xl order-3 md:order-2">
 
-            <div className="relative w-full">
-
-              <Search
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                size={20}
-              />
-
-              <input
-                type="search"
-                aria-label="Search products"
-                placeholder="Search for products, brands and more..."
-                className="w-full bg-gray-100 rounded-full py-3 pl-12 pr-4 outline-none focus:ring-2 focus:ring-blue-500"
-              />
-
-            </div>
+            <SearchBar />
 
           </div>
 
           {/* Navigation Icons */}
 
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-4 sm:gap-6 order-2 md:order-3">
 
             {/* Wishlist */}
 
-<Link
-  to="/wishlist"
-  aria-label={`Wishlist, ${wishlistCount} products`}
-  className="relative text-gray-600 hover:text-red-500 transition cursor-pointer"
->
+            <Link
+              to="/wishlist"
+              aria-label={`Wishlist, ${wishlistCount} products`}
+              className="relative text-gray-600 hover:text-red-500 transition"
+            >
 
-  <Heart size={24} />
+              <Heart size={24} />
 
-  {wishlistCount > 0 && (
+              {wishlistCount > 0 && (
 
-    <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
 
-      {wishlistCount}
+                  {wishlistCount}
 
-    </span>
+                </span>
 
-  )}
+              )}
 
-</Link>
+            </Link>
 
             {/* Shopping Cart */}
 
-<Link
-  to="/cart"
-  aria-label={`Shopping cart, ${cartCount} items`}
-  className="relative text-gray-600 hover:text-blue-600 transition cursor-pointer"
->
+            <Link
+              to="/cart"
+              aria-label={`Shopping cart, ${cartCount} items`}
+              className="relative text-gray-600 hover:text-blue-600 transition"
+            >
 
-  <ShoppingCart size={24} />
+              <ShoppingCart size={24} />
 
-  {cartCount > 0 && (
+              {cartCount > 0 && (
 
-    <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
 
-      {cartCount}
+                  {cartCount}
 
-    </span>
+                </span>
 
-  )}
+              )}
 
-</Link>
+            </Link>
 
             {/* Login */}
 
@@ -127,27 +115,10 @@ function Navbar() {
 
         </div>
 
-        {/* Mobile Search Bar */}
-
-        <div className="relative mt-4 md:hidden">
-
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-            size={20}
-          />
-
-          <input
-            type="search"
-            aria-label="Search products"
-            placeholder="Search products..."
-            className="w-full bg-gray-100 rounded-full py-3 pl-12 pr-4 outline-none focus:ring-2 focus:ring-blue-500"
-          />
-
-        </div>
-
       </div>
 
     </header>
+
   );
 }
 
