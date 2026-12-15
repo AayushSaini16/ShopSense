@@ -3,6 +3,7 @@ import { Heart, ShoppingCart, Star } from "lucide-react";
 import formatPrice from "../utils/formatPrice";
 import useShop from "../hooks/useShop";
 import calculateDiscount from "../utils/calculateDiscount";
+import { Link } from "react-router-dom";
 
 function ProductCard({ product }) {
 
@@ -42,12 +43,19 @@ function ProductCard({ product }) {
 
       <div className="relative h-60 overflow-hidden bg-gray-100">
 
-        <img
-          src={image}
-          alt={name}
-          loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-        />
+        <Link
+  to={`/products/${id}`}
+  className="block w-full h-full"
+>
+
+  <img
+    src={image}
+    alt={name}
+    loading="lazy"
+    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+  />
+
+</Link>
 
         {/* Discount Badge */}
 
@@ -92,9 +100,15 @@ function ProductCard({ product }) {
           {brand}
         </p>
 
-        <h3 className="font-semibold text-gray-900 text-lg line-clamp-2 min-h-14">
-          {name}
-        </h3>
+        <Link to={`/products/${id}`}>
+
+  <h3 className="font-semibold text-gray-900 text-lg line-clamp-2 min-h-14 hover:text-blue-600 transition">
+
+    {name}
+
+  </h3>
+
+</Link>
 
         {/* Product Rating */}
 

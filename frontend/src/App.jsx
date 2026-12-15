@@ -5,11 +5,16 @@ import Navbar from "./components/Navbar.jsx";
 import Home from "./pages/Home.jsx";
 import Cart from "./pages/Cart.jsx";
 import Wishlist from "./pages/Wishlist.jsx";
+import ProductDetails from "./pages/ProductDetails.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 
 function App() {
 
   return (
+
     <div className="min-h-screen bg-gray-50">
+
+      <ScrollToTop />
 
       <Navbar />
 
@@ -18,6 +23,11 @@ function App() {
         <Route
           path="/"
           element={<Home />}
+        />
+
+        <Route
+          path="/products/:id"
+          element={<ProductDetails />}
         />
 
         <Route
@@ -33,6 +43,7 @@ function App() {
         <Route
           path="*"
           element={
+
             <main className="text-center py-24 px-6">
 
               <h1 className="text-6xl font-bold text-blue-600">
@@ -51,13 +62,16 @@ function App() {
               </Link>
 
             </main>
+
           }
         />
 
       </Routes>
 
     </div>
+
   );
+
 }
 
 export default App;
