@@ -2,6 +2,7 @@ import { Heart, ShoppingCart, Star } from "lucide-react";
 
 import formatPrice from "../utils/formatPrice";
 import useShop from "../hooks/useShop";
+import calculateDiscount from "../utils/calculateDiscount";
 
 function ProductCard({ product }) {
 
@@ -23,12 +24,10 @@ function ProductCard({ product }) {
     image,
   } = product;
 
-  const discount =
-    originalPrice > price
-      ? Math.round(
-          ((originalPrice - price) / originalPrice) * 100
-        )
-      : 0;
+  const discount = calculateDiscount(
+  originalPrice,
+  price
+  );
 
   const wishlisted = isWishlisted(id);
 
