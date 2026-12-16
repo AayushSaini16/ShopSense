@@ -5,6 +5,9 @@ from app.repositories.product_repository import (
 from app.schemas.product import (
     ProductCreate,
     ProductResponse,
+    ProductReplace,
+    ProductUpdate,
+    PaginatedProductResponse,
 )
 
 
@@ -24,7 +27,12 @@ class ProductService:
         category: str | None = None,
         min_price: int | None = None,
         max_price: int | None = None,
-    ) -> list[ProductResponse]:
+        sort_by: str = "default",
+        limit: int = 12,
+        offset: int = 0,
+    ) -> PaginatedProductResponse:
+
+        # Validate price range
 
         if (
             min_price is not None
@@ -79,7 +87,7 @@ class ProductService:
 
             ]
 
-        # Minimum price filtering
+        # Minimum price
 
         if min_price is not None:
 
@@ -93,7 +101,7 @@ class ProductService:
 
             ]
 
-        # Maximum price filtering
+        # Maximum price
 
         if max_price is not None:
 
@@ -107,7 +115,67 @@ class ProductService:
 
             ]
 
-        return products
+        # Sorting
+
+        if sort_by == "price-asc":
+
+            products.sort(
+                key=lambda product: (
+                    product.price,
+                    product.id,
+                )
+            )
+
+        elif sort_by == "price-desc":
+
+            products.sort(
+                key=lambda product: (
+                    -product.price,
+                    product.id,
+                )
+            )
+
+        elif sort_by == "rating-desc":
+
+            products.sort(
+                key=lambda product: (
+                    -product.rating,
+                    product.id,
+                )
+            )
+
+        elif sort_by == "popular":
+
+            products.sort(
+                key=lambda product: (
+                    -product.reviews,
+                    product.id,
+                )
+            )
+
+        else:
+
+            products.sort(
+                key=lambda product: product.id
+            )
+
+        # Pagination
+
+        total = len(products)
+
+        paginated_products = products[
+            offset:offset + limit
+        ]
+
+        has_more = offset + limit < total
+
+        return PaginatedProductResponse(
+            total=total,
+            limit=limit,
+            offset=offset,
+            has_more=has_more,
+            items=paginated_products,
+        )
 
 
     def get_product_by_id(
@@ -126,3 +194,37 @@ class ProductService:
     ) -> ProductResponse:
 
         return self.repository.create(product)
+
+
+    def replace_product(
+        self,
+        product_id: int,
+        product: ProductReplace,
+    ) -> ProductResponse | None:
+
+        return self.repository.replace(
+            product_id,
+            product,
+        )
+
+
+    def update_product(
+        self,
+        product_id: int,
+        product: ProductUpdate,
+    ) -> ProductResponse | None:
+
+        return self.repository.update(
+            product_id,
+            product,
+        )
+
+
+    def delete_product(
+        self,
+        product_id: int,
+    ) -> bool:
+
+        return self.repository.delete(
+            product_id
+        )

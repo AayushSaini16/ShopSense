@@ -7,7 +7,10 @@ from threading import Lock
 from app.schemas.product import (
     ProductCreate,
     ProductResponse,
+    ProductReplace,
+    ProductUpdate,
 )
+
 
 
 DATA_FILE = (
@@ -93,6 +96,82 @@ class ProductRepository:
             self._products[new_product.id] = new_product
 
             return new_product
+        def replace(
+        self,
+        product_id: int,
+        product: ProductReplace,
+    ) -> ProductResponse | None:
 
+         with self._lock:
+
+            existing_product = self._products.get(
+                product_id
+            )
+
+            if existing_product is None:
+                return None
+
+            updated_product = ProductResponse(
+                id=product_id,
+                rating=existing_product.rating,
+                reviews=existing_product.reviews,
+                **product.model_dump(),
+            )
+
+            self._products[product_id] = updated_product
+
+            return updated_product
+
+
+    def update(
+        self,
+        product_id: int,
+        product: ProductUpdate,
+    ) -> ProductResponse | None:
+
+        with self._lock:
+
+            existing_product = self._products.get(
+                product_id
+            )
+
+            if existing_product is None:
+                return None
+
+            existing_data = existing_product.model_dump()
+
+            update_data = product.model_dump(
+                exclude_unset=True
+            )
+
+            merged_data = {
+                **existing_data,
+                **update_data,
+            }
+
+            updated_product = (
+                ProductResponse.model_validate(
+                    merged_data
+                )
+            )
+
+            self._products[product_id] = updated_product
+
+            return updated_product
+
+
+    def delete(
+        self,
+        product_id: int,
+    ) -> bool:
+
+        with self._lock:
+
+            removed_product = self._products.pop(
+                product_id,
+                None,
+            )
+
+            return removed_product is not None
 
 product_repository = ProductRepository()

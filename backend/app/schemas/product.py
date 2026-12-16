@@ -8,6 +8,8 @@ from pydantic import (
 )
 
 
+# Base Product Schema
+
 class ProductBase(BaseModel):
 
     model_config = ConfigDict(
@@ -18,41 +20,30 @@ class ProductBase(BaseModel):
     name: str = Field(
         min_length=2,
         max_length=150,
-        description="Name of the product",
     )
 
     brand: str = Field(
         min_length=1,
         max_length=100,
-        description="Product brand",
     )
 
     category: str = Field(
         min_length=2,
         max_length=100,
-        description="Product category",
     )
 
-    price: int = Field(
-        gt=0,
-        description="Selling price in whole INR",
-    )
+    price: int = Field(gt=0)
 
-    originalPrice: int = Field(
-        gt=0,
-        description="Original price in whole INR",
-    )
+    originalPrice: int = Field(gt=0)
 
     description: str = Field(
         min_length=5,
         max_length=3000,
-        description="Product description",
     )
 
     image: str = Field(
         min_length=1,
         max_length=2048,
-        description="Product image location",
     )
 
 
@@ -68,10 +59,14 @@ class ProductBase(BaseModel):
         return self
 
 
+# POST Request Schema
+
 class ProductCreate(ProductBase):
 
     pass
 
+
+# Product Response Schema
 
 class ProductResponse(ProductBase):
 
@@ -87,3 +82,95 @@ class ProductResponse(ProductBase):
         default=0,
         ge=0,
     )
+
+
+# PUT Request Schema
+
+class ProductReplace(ProductBase):
+
+    pass
+
+
+# PATCH Request Schema
+
+class ProductUpdate(BaseModel):
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
+
+    name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=150,
+    )
+
+    brand: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=100,
+    )
+
+    category: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100,
+    )
+
+    price: int | None = Field(
+        default=None,
+        gt=0,
+    )
+
+    originalPrice: int | None = Field(
+        default=None,
+        gt=0,
+    )
+
+    description: str | None = Field(
+        default=None,
+        min_length=5,
+        max_length=3000,
+    )
+
+    image: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=2048,
+    )
+
+
+    @model_validator(mode="after")
+    def validate_update(self) -> Self:
+
+        if not self.model_fields_set:
+
+            raise ValueError(
+                "Provide at least one field to update"
+            )
+
+        for field in self.model_fields_set:
+
+            if getattr(self, field) is None:
+
+                raise ValueError(
+                    f"{field} cannot be null"
+                )
+
+        return self
+
+
+# Pagination Response Schema
+
+class PaginatedProductResponse(BaseModel):
+
+    total: int = Field(ge=0)
+
+    limit: int = Field(gt=0)
+
+    offset: int = Field(ge=0)
+
+    has_more: bool
+
+    items: list[ProductResponse]

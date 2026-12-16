@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import (
     APIRouter,
@@ -6,8 +6,11 @@ from fastapi import (
     HTTPException,
     Path,
     Query,
+    Response,
     status,
 )
+
+from pydantic import ValidationError
 
 from app.repositories.product_repository import (
     product_repository,
@@ -16,6 +19,9 @@ from app.repositories.product_repository import (
 from app.schemas.product import (
     ProductCreate,
     ProductResponse,
+    ProductReplace,
+    ProductUpdate,
+    PaginatedProductResponse,
 )
 
 from app.services.product_service import (
@@ -40,12 +46,27 @@ ProductServiceDep = Annotated[
 ]
 
 
-# Get all products
+ProductId = Annotated[
+    int,
+    Path(gt=0),
+]
+
+
+SortOption = Literal[
+    "default",
+    "price-asc",
+    "price-desc",
+    "rating-desc",
+    "popular",
+]
+
+
+# GET: Retrieve products
 
 @router.get(
     "",
-    response_model=list[ProductResponse],
-    summary="Retrieve all products",
+    response_model=PaginatedProductResponse,
+    summary="Retrieve, filter and sort products",
 )
 def get_products(
 
@@ -53,18 +74,12 @@ def get_products(
 
     q: Annotated[
         str | None,
-        Query(
-            min_length=1,
-            max_length=100,
-        ),
+        Query(min_length=1, max_length=100),
     ] = None,
 
     category: Annotated[
         str | None,
-        Query(
-            min_length=1,
-            max_length=100,
-        ),
+        Query(min_length=1, max_length=100),
     ] = None,
 
     min_price: Annotated[
@@ -77,6 +92,18 @@ def get_products(
         Query(ge=0),
     ] = None,
 
+    sort_by: SortOption = "default",
+
+    limit: Annotated[
+        int,
+        Query(ge=1, le=100),
+    ] = 12,
+
+    offset: Annotated[
+        int,
+        Query(ge=0),
+    ] = 0,
+
 ):
 
     try:
@@ -86,6 +113,9 @@ def get_products(
             category=category,
             min_price=min_price,
             max_price=max_price,
+            sort_by=sort_by,
+            limit=limit,
+            offset=offset,
         )
 
     except ValueError as error:
@@ -96,7 +126,7 @@ def get_products(
         ) from error
 
 
-# Get product by ID
+# GET: Retrieve one product
 
 @router.get(
     "/{product_id}",
@@ -104,14 +134,8 @@ def get_products(
     summary="Retrieve a product by ID",
 )
 def get_product(
-
-    product_id: Annotated[
-        int,
-        Path(gt=0),
-    ],
-
+    product_id: ProductId,
     service: ProductServiceDep,
-
 ):
 
     product = service.get_product_by_id(
@@ -121,27 +145,125 @@ def get_product(
     if product is None:
 
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=404,
             detail="Product not found",
         )
 
     return product
 
 
-# Create a product
+# POST: Create product
 
 @router.post(
     "",
     response_model=ProductResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Create a new product",
+    summary="Create a product",
 )
 def create_product(
-
     product: ProductCreate,
-
     service: ProductServiceDep,
-
 ):
 
     return service.create_product(product)
+
+
+# PUT: Replace product
+
+@router.put(
+    "/{product_id}",
+    response_model=ProductResponse,
+    summary="Replace product information",
+)
+def replace_product(
+    product_id: ProductId,
+    product: ProductReplace,
+    service: ProductServiceDep,
+):
+
+    updated_product = service.replace_product(
+        product_id,
+        product,
+    )
+
+    if updated_product is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found",
+        )
+
+    return updated_product
+
+
+# PATCH: Partially update product
+
+@router.patch(
+    "/{product_id}",
+    response_model=ProductResponse,
+    summary="Partially update a product",
+)
+def update_product(
+    product_id: ProductId,
+    product: ProductUpdate,
+    service: ProductServiceDep,
+):
+
+    try:
+
+        updated_product = service.update_product(
+            product_id,
+            product,
+        )
+
+    except ValidationError as error:
+
+        raise HTTPException(
+            status_code=422,
+            detail=[
+                {
+                    "location": list(item["loc"]),
+                    "message": item["msg"],
+                    "type": item["type"],
+                }
+                for item in error.errors()
+            ],
+        ) from error
+
+    if updated_product is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found",
+        )
+
+    return updated_product
+
+
+# DELETE: Remove product
+
+@router.delete(
+    "/{product_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    summary="Delete a product",
+)
+def delete_product(
+    product_id: ProductId,
+    service: ProductServiceDep,
+):
+
+    deleted = service.delete_product(
+        product_id
+    )
+
+    if not deleted:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found",
+        )
+
+    return Response(
+        status_code=status.HTTP_204_NO_CONTENT
+    )
