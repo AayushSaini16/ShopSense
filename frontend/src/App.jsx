@@ -12,6 +12,10 @@ import ProductDetails from "./pages/ProductDetails.jsx";
 
 import Footer from "./components/Footer.jsx";
 
+import Login from "./pages/Login.jsx";
+
+import Register from "./pages/Register.jsx";
+
 
 function App() {
 
@@ -87,6 +91,16 @@ function App() {
             path="/wishlist"
             element={<Wishlist />}
           />
+
+        <Route
+  path="/login"
+  element={<Login />}
+/>
+
+<Route
+  path="/register"
+  element={<Register />}
+/>
 
           <Route
             path="*"

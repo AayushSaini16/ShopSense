@@ -169,25 +169,23 @@ function Navbar() {
 
 ) : (
 
-  <button
-    type="button"
-    aria-label="Login"
-    disabled
-    title="Login page coming in the next step"
-    className="flex items-center gap-2
-    bg-blue-600 text-white px-4 py-2.5
-    rounded-full opacity-80"
-  >
+  <Link
+  to="/login"
+  aria-label="Login"
+  className="flex items-center gap-2
+  bg-blue-600 text-white px-4 py-2.5
+  rounded-full hover:bg-blue-700 transition"
+>
 
-    <User size={18} />
+  <User size={18} />
 
-    <span className="hidden sm:block">
+  <span className="hidden sm:block">
 
-      Login
+    Login
 
-    </span>
+  </span>
 
-  </button>
+</Link>
 
 )}
 
