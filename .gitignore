@@ -45,3 +45,21 @@ Thumbs.db
 
 # Logs
 *.log
+
+
+# Python testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+!.env.example

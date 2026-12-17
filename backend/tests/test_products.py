@@ -1,46 +1,9 @@
-import pytest
+from sqlalchemy import select, func
 
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-from app.api.products import get_product_service
-
-from app.repositories.product_repository import (
-    ProductRepository,
-)
-
-from app.services.product_service import (
-    ProductService,
-)
+from app.models import Product, Category
 
 
 BASE_URL = "/api/v1/products"
-
-
-@pytest.fixture
-def client():
-
-    repository = ProductRepository()
-
-    service = ProductService(repository)
-
-    app.dependency_overrides[
-        get_product_service
-    ] = lambda: service
-
-    try:
-
-        with TestClient(app) as test_client:
-
-            yield test_client
-
-    finally:
-
-        app.dependency_overrides.pop(
-            get_product_service,
-            None,
-        )
 
 
 def sample_product():
@@ -314,3 +277,135 @@ def test_invalid_page_size(client):
     )
 
     assert response.status_code == 422
+def test_product_saved_in_database(
+    client,
+    db_session,
+):
+
+    response = client.post(
+        BASE_URL,
+        json=sample_product(),
+    )
+
+    assert response.status_code == 201
+
+    product_id = response.json()["id"]
+
+    product = db_session.get(
+        Product,
+        product_id,
+    )
+
+    assert product is not None
+
+    assert product.name == "Mechanical Keyboard"
+
+    assert product.price == 4999
+
+    assert product.is_active is True
+
+
+# Test 21: Verify soft deletion
+
+def test_soft_delete_in_database(
+    client,
+    db_session,
+):
+    response = client.delete(
+        f"{BASE_URL}/1"
+    )
+
+    assert response.status_code == 204
+
+    product = db_session.get(Product, 1)
+
+    assert product is not None
+    assert product.is_active is False
+
+    response = client.get(f"{BASE_URL}/1")
+
+    assert response.status_code == 404
+
+
+# Test 22: Prevent duplicate categories
+
+def test_category_is_reused(
+    client,
+    db_session,
+):
+    first_product = sample_product()
+
+    second_product = sample_product()
+    second_product["name"] = "Wireless Keyboard"
+
+    first_response = client.post(
+        BASE_URL,
+        json=first_product,
+    )
+
+    second_response = client.post(
+        BASE_URL,
+        json=second_product,
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 201
+
+    statement = (
+        select(func.count())
+        .select_from(Category)
+        .where(Category.name == "Electronics")
+    )
+
+    count = db_session.scalar(statement)
+
+    assert count == 1
+
+
+# Test 23: Failed updates preserve database state
+
+def test_invalid_update_preserves_database(
+    client,
+    db_session,
+):
+    response = client.patch(
+        f"{BASE_URL}/1",
+        json={"price": 999999},
+    )
+
+    assert response.status_code == 422
+
+    product = db_session.get(Product, 1)
+
+    assert product is not None
+    assert product.price == 4499
+
+
+# Test 24: Deleted products excluded from listing
+
+def test_deleted_products_excluded_from_listing(
+    client,
+):
+    response = client.delete(
+        f"{BASE_URL}/1"
+    )
+
+    assert response.status_code == 204
+
+    response = client.get(
+        BASE_URL,
+        params={"limit": 100},
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total"] == 11
+
+    product_ids = [
+        product["id"]
+        for product in data["items"]
+    ]
+
+    assert 1 not in product_ids

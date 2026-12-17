@@ -1,5 +1,5 @@
-from app.repositories.product_repository import (
-    ProductRepository,
+from app.repositories.postgres_product_repository import (
+    PostgresProductRepository,
 )
 
 from app.schemas.product import (
@@ -15,11 +15,11 @@ class ProductService:
 
     def __init__(
         self,
-        repository: ProductRepository,
+        repository: PostgresProductRepository,
     ):
-
         self.repository = repository
 
+    # Retrieve products
 
     def get_products(
         self,
@@ -32,151 +32,26 @@ class ProductService:
         offset: int = 0,
     ) -> PaginatedProductResponse:
 
-        # Validate price range
-
         if (
             min_price is not None
             and max_price is not None
             and min_price > max_price
         ):
-
             raise ValueError(
                 "Minimum price cannot exceed maximum price"
             )
 
-        products = self.repository.get_all()
-
-        # Search filtering
-
-        if search:
-
-            search_terms = search.lower().split()
-
-            products = [
-
-                product
-
-                for product in products
-
-                if all(
-
-                    term in (
-                        f"{product.name} "
-                        f"{product.brand} "
-                        f"{product.category}"
-                    ).lower()
-
-                    for term in search_terms
-
-                )
-
-            ]
-
-        # Category filtering
-
-        if category:
-
-            products = [
-
-                product
-
-                for product in products
-
-                if product.category.lower()
-                == category.strip().lower()
-
-            ]
-
-        # Minimum price
-
-        if min_price is not None:
-
-            products = [
-
-                product
-
-                for product in products
-
-                if product.price >= min_price
-
-            ]
-
-        # Maximum price
-
-        if max_price is not None:
-
-            products = [
-
-                product
-
-                for product in products
-
-                if product.price <= max_price
-
-            ]
-
-        # Sorting
-
-        if sort_by == "price-asc":
-
-            products.sort(
-                key=lambda product: (
-                    product.price,
-                    product.id,
-                )
-            )
-
-        elif sort_by == "price-desc":
-
-            products.sort(
-                key=lambda product: (
-                    -product.price,
-                    product.id,
-                )
-            )
-
-        elif sort_by == "rating-desc":
-
-            products.sort(
-                key=lambda product: (
-                    -product.rating,
-                    product.id,
-                )
-            )
-
-        elif sort_by == "popular":
-
-            products.sort(
-                key=lambda product: (
-                    -product.reviews,
-                    product.id,
-                )
-            )
-
-        else:
-
-            products.sort(
-                key=lambda product: product.id
-            )
-
-        # Pagination
-
-        total = len(products)
-
-        paginated_products = products[
-            offset:offset + limit
-        ]
-
-        has_more = offset + limit < total
-
-        return PaginatedProductResponse(
-            total=total,
+        return self.repository.get_products(
+            search=search,
+            category=category,
+            min_price=min_price,
+            max_price=max_price,
+            sort_by=sort_by,
             limit=limit,
             offset=offset,
-            has_more=has_more,
-            items=paginated_products,
         )
 
+    # Retrieve a single product
 
     def get_product_by_id(
         self,
@@ -187,14 +62,18 @@ class ProductService:
             product_id
         )
 
+    # Create a product
 
     def create_product(
         self,
         product: ProductCreate,
     ) -> ProductResponse:
 
-        return self.repository.create(product)
+        return self.repository.create(
+            product
+        )
 
+    # Replace a product
 
     def replace_product(
         self,
@@ -207,6 +86,7 @@ class ProductService:
             product,
         )
 
+    # Partially update a product
 
     def update_product(
         self,
@@ -219,6 +99,7 @@ class ProductService:
             product,
         )
 
+    # Delete a product
 
     def delete_product(
         self,

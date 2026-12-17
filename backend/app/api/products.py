@@ -12,8 +12,12 @@ from fastapi import (
 
 from pydantic import ValidationError
 
-from app.repositories.product_repository import (
-    product_repository,
+from sqlalchemy.orm import Session
+
+from app.db.database import get_db
+
+from app.repositories.postgres_product_repository import (
+    PostgresProductRepository,
 )
 
 from app.schemas.product import (
@@ -35,9 +39,13 @@ router = APIRouter(
 )
 
 
-def get_product_service() -> ProductService:
+def get_product_service(
+    db: Annotated[Session, Depends(get_db)],
+) -> ProductService:
 
-    return ProductService(product_repository)
+    repository = PostgresProductRepository(db)
+
+    return ProductService(repository)
 
 
 ProductServiceDep = Annotated[
