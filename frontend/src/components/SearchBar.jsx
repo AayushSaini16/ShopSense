@@ -43,6 +43,8 @@ function SearchBar() {
       params.delete("q");
     }
 
+    params.delete("page");
+
     if (location.pathname === "/") {
 
       setSearchParams(params, {
@@ -89,6 +91,8 @@ function SearchBar() {
 
     params.delete("q");
 
+    params.delete("page");
+
     setSearchParams(params, {
       replace: true,
     });
@@ -112,6 +116,8 @@ function SearchBar() {
     } else {
       params.delete("q");
     }
+
+    params.delete("page");
 
     setDraft(null);
 

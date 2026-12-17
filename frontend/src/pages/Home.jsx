@@ -1,45 +1,44 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { useSearchParams } from "react-router-dom";
-import useDocumentTitle from "../hooks/useDocumentTitle.js";
 
 import {
   SearchX,
   SlidersHorizontal,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import HeroBanner from "../components/HeroBanner.jsx";
 import Categories from "../components/Categories.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import FilterSidebar from "../components/FilterSidebar.jsx";
-
-import products from "../data/products.js";
-
-import useDebounce from "../hooks/useDebounce";
-
-import filterProducts from "../utils/filterProducts.js";
-
 import RecentlyViewed from "../components/RecentlyViewed.jsx";
+import ProductSkeleton from "../components/ProductSkeleton.jsx";
+import ProductError from "../components/ProductError.jsx";
+
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
+import useDebounce from "../hooks/useDebounce.js";
+import useProducts from "../hooks/useProducts.js";
+
+
+const PRODUCTS_PER_PAGE = 12;
+
 
 function Home() {
 
   const [showFilters, setShowFilters] =
-  useState(false);
+    useState(false);
 
   const [searchParams, setSearchParams] =
     useSearchParams();
+
 
   // Read filter information from URL
 
   const searchQuery =
     searchParams.get("q") || "";
-
-  useDocumentTitle(
-  searchQuery.trim()
-    ? `Search: ${searchQuery.trim()}`
-    : ""
-);
 
   const selectedCategory =
     searchParams.get("category") || "All";
@@ -59,7 +58,26 @@ function Home() {
   const sortBy =
     searchParams.get("sort") || "default";
 
-  // Debounce search
+  const pageNumber =
+    Number(searchParams.get("page"));
+
+  const currentPage =
+    Number.isSafeInteger(pageNumber) &&
+    pageNumber > 0
+      ? pageNumber
+      : 1;
+
+
+  // Dynamic browser title
+
+  useDocumentTitle(
+    searchQuery.trim()
+      ? `Search: ${searchQuery.trim()}`
+      : ""
+  );
+
+
+  // Debounced search
 
   const debouncedSearch =
     useDebounce(searchQuery, 400);
@@ -67,61 +85,74 @@ function Home() {
   const isSearching =
     searchQuery !== debouncedSearch;
 
-  // Validate price range
+
+  // Validate price filters
 
   const invalidPriceRange =
+
     (minPrice !== "" &&
-      (!Number.isFinite(Number(minPrice)) ||
+      (!Number.isSafeInteger(Number(minPrice)) ||
         Number(minPrice) < 0)) ||
 
     (maxPrice !== "" &&
-      (!Number.isFinite(Number(maxPrice)) ||
+      (!Number.isSafeInteger(Number(maxPrice)) ||
         Number(maxPrice) < 0)) ||
 
     (minPrice !== "" &&
       maxPrice !== "" &&
       Number(minPrice) > Number(maxPrice));
 
-  // Filter and sort products
 
-  const filteredProducts = useMemo(() => {
+  // Fetch products from FastAPI
 
-    if (invalidPriceRange) {
-      return [];
-    }
+  const {
+    products,
+    total,
+    hasMore,
+    loading,
+    error,
+    retry,
+  } = useProducts({
 
-    return filterProducts(products, {
+    search: debouncedSearch,
 
-      searchQuery: debouncedSearch,
+    category: selectedCategory,
 
-      selectedCategory,
+    minPrice:
+      minPrice === ""
+        ? undefined
+        : Number(minPrice),
 
-      minPrice:
-        minPrice === "" ? 0 : Number(minPrice),
+    maxPrice:
+      maxPrice === ""
+        ? undefined
+        : Number(maxPrice),
 
-      maxPrice:
-        maxPrice === "" ? Infinity : Number(maxPrice),
-
-      minRating,
-
-      minDiscount,
-
-      sortBy,
-
-    });
-
-  }, [
-    debouncedSearch,
-    selectedCategory,
-    minPrice,
-    maxPrice,
     minRating,
-    minDiscount,
-    sortBy,
-    invalidPriceRange,
-  ]);
 
-  // Generic filter update function
+    minDiscount,
+
+    sortBy,
+
+    page: currentPage,
+
+    limit: PRODUCTS_PER_PAGE,
+
+    enabled: !invalidPriceRange && !isSearching,
+
+  });
+
+
+  // Calculate total pages
+
+  const totalPages = Math.ceil(
+    total / PRODUCTS_PER_PAGE
+  );
+
+  const isLoading = loading || isSearching;
+
+
+  // Generic filter update
 
   function handleFilterChange(key, value) {
 
@@ -142,11 +173,16 @@ function Home() {
 
     }
 
+    // Reset pagination when filters change
+
+    params.delete("page");
+
     setSearchParams(params, {
       replace: key === "min" || key === "max",
     });
 
   }
+
 
   // Category selection
 
@@ -156,7 +192,8 @@ function Home() {
 
   }
 
-  // Clear sidebar filters
+
+  // Reset sidebar filters
 
   function resetSidebarFilters() {
 
@@ -167,10 +204,12 @@ function Home() {
     params.delete("max");
     params.delete("rating");
     params.delete("discount");
+    params.delete("page");
 
     setSearchParams(params);
 
   }
+
 
   // Clear all filters
 
@@ -180,6 +219,40 @@ function Home() {
 
   }
 
+
+  // Pagination navigation
+
+  function handlePageChange(page) {
+
+    if (page < 1 || page > totalPages) {
+      return;
+    }
+
+    const params =
+      new URLSearchParams(searchParams);
+
+    if (page === 1) {
+
+      params.delete("page");
+
+    } else {
+
+      params.set("page", String(page));
+
+    }
+
+    setSearchParams(params);
+
+    document
+      .getElementById("products")
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+  }
+
+
   return (
 
     <main>
@@ -188,6 +261,7 @@ function Home() {
 
       {!searchQuery && <HeroBanner />}
 
+
       {/* Categories */}
 
       <Categories
@@ -195,7 +269,8 @@ function Home() {
         onSelectCategory={handleCategoryChange}
       />
 
-      {/* Main Product Section */}
+
+      {/* Product Section */}
 
       <section
         id="products"
@@ -204,75 +279,75 @@ function Home() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
 
-          {/* Filter Sidebar */}
 
-          {/* Responsive Filter Section */}
+          {/* Responsive Filter Sidebar */}
 
-<div className="lg:sticky lg:top-28">
+          <div className="lg:sticky lg:top-28">
 
-  {/* Mobile Filter Button */}
+            <button
+              type="button"
+              onClick={() =>
+                setShowFilters((prev) => !prev)
+              }
+              aria-expanded={showFilters}
+              aria-controls="product-filters"
+              className="lg:hidden w-full flex items-center
+              justify-between bg-white border border-gray-200
+              rounded-xl px-5 py-4 cursor-pointer"
+            >
 
-  <button
-    type="button"
-    onClick={() =>
-      setShowFilters((prev) => !prev)
-    }
-    aria-expanded={showFilters}
-    aria-controls="product-filters"
-    className="lg:hidden w-full flex items-center justify-between bg-white border border-gray-200 rounded-xl px-5 py-4 cursor-pointer"
-  >
+              <span className="flex items-center gap-3 font-semibold">
 
-    <span className="flex items-center gap-3 font-semibold">
+                <SlidersHorizontal size={20} />
 
-      <SlidersHorizontal size={20} />
+                Filters
 
-      Filters
+              </span>
 
-    </span>
+              <ChevronDown
+                size={20}
+                className={
+                  showFilters
+                    ? "rotate-180 transition-transform"
+                    : "transition-transform"
+                }
+              />
 
-    <ChevronDown
-      size={20}
-      className={
-        showFilters
-          ? "rotate-180 transition-transform"
-          : "transition-transform"
-      }
-    />
-
-  </button>
+            </button>
 
 
-  {/* Filter Sidebar */}
+            <div
+              id="product-filters"
+              className={
+                showFilters
+                  ? "block mt-4 lg:mt-0"
+                  : "hidden lg:block"
+              }
+            >
 
-  <div
-    id="product-filters"
-    className={
-      showFilters
-        ? "block mt-4 lg:mt-0"
-        : "hidden lg:block"
-    }
-  >
+              <FilterSidebar
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                minRating={minRating}
+                minDiscount={minDiscount}
+                onFilterChange={handleFilterChange}
+                onClearFilters={resetSidebarFilters}
+              />
 
-    <FilterSidebar
-      minPrice={minPrice}
-      maxPrice={maxPrice}
-      minRating={minRating}
-      minDiscount={minDiscount}
-      onFilterChange={handleFilterChange}
-      onClearFilters={resetSidebarFilters}
-    />
+            </div>
 
-  </div>
+          </div>
 
-</div>
 
           {/* Product Results */}
 
           <div className="lg:col-span-3">
 
+
             {/* Heading and Sorting */}
 
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div className="flex flex-wrap items-center
+            justify-between gap-4 mb-6">
 
               <div>
 
@@ -281,8 +356,8 @@ function Home() {
                   {searchQuery.trim()
                     ? `Results for "${searchQuery.trim()}"`
                     : selectedCategory === "All"
-                      ? "All Products"
-                      : selectedCategory}
+                    ? "All Products"
+                    : selectedCategory}
 
                 </h2>
 
@@ -291,13 +366,22 @@ function Home() {
                   className="text-sm text-gray-500 mt-2"
                 >
 
-                  {isSearching
+                  {invalidPriceRange
+                    ? "Invalid price range"
+                    : isSearching
                     ? "Searching..."
-                    : `${filteredProducts.length} products found`}
+                    : loading
+                    ? "Loading products..."
+                    : error
+                    ? "Products unavailable"
+                    : `${total} ${
+                        total === 1 ? "product" : "products"
+                      } found`}
 
                 </p>
 
               </div>
+
 
               {/* Sort Dropdown */}
 
@@ -313,13 +397,15 @@ function Home() {
                 <select
                   id="sort-products"
                   value={sortBy}
-                  onChange={(e) =>
+                  onChange={(event) =>
                     handleFilterChange(
                       "sort",
-                      e.target.value
+                      event.target.value
                     )
                   }
-                  className="bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                  className="bg-white border border-gray-300
+                  rounded-lg px-4 py-2 text-sm outline-none
+                  focus:ring-2 focus:ring-blue-500 cursor-pointer"
                 >
 
                   <option value="default">
@@ -348,61 +434,196 @@ function Home() {
 
             </div>
 
-            {/* Clear All Filters */}
 
-            {searchParams.toString() !== "" && (
+            {/* Clear Filters */}
+
+            {Array.from(searchParams.keys()).some(
+              (key) => key !== "page"
+            ) && (
 
               <div className="mb-5">
 
                 <button
+                  type="button"
                   onClick={clearFilters}
-                  className="text-blue-600 text-sm font-medium hover:underline cursor-pointer"
+                  className="text-blue-600 text-sm
+                  font-medium hover:underline cursor-pointer"
                 >
+
                   Clear all filters
+
                 </button>
 
               </div>
 
             )}
 
+
             {/* Invalid Price Range */}
 
             {invalidPriceRange ? (
 
-              <div className="bg-red-50 text-red-600 p-5 rounded-xl">
+              <div className="bg-red-50 text-red-600
+              p-5 rounded-xl">
 
-                Please enter a valid non-negative price range.
+                Please enter a valid non-negative whole-rupee
+                price range.
+
+              </div>
+
+
+            ) : isLoading ? (
+
+
+              /* Loading Skeletons */
+
+              <div
+                aria-busy="true"
+                className="grid grid-cols-1
+                sm:grid-cols-2 xl:grid-cols-3 gap-6"
+              >
+
+                {Array.from(
+                  { length: 6 },
+                  (_, index) => (
+
+                    <ProductSkeleton key={index} />
+
+                  )
+                )}
 
               </div>
 
-            ) : isSearching ? (
 
-              <div className="text-center py-20 text-gray-500">
-                Searching products...
+            ) : error ? (
+
+
+              /* API Error */
+
+              <ProductError
+                message={error}
+                onRetry={retry}
+              />
+
+
+            ) : products.length > 0 ? (
+
+              <>
+
+                {/* Product Grid */}
+
+                <div className="grid grid-cols-1
+                sm:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                  {products.map((product) => (
+
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                    />
+
+                  ))}
+
+                </div>
+
+
+                {/* Pagination */}
+
+                {totalPages > 1 && (
+
+                  <nav
+                    aria-label="Product pagination"
+                    className="flex flex-wrap items-center
+                    justify-center gap-4 mt-12"
+                  >
+
+                    <button
+                      type="button"
+                      disabled={currentPage === 1}
+                      onClick={() =>
+                        handlePageChange(currentPage - 1)
+                      }
+                      className="flex items-center gap-2
+                      px-4 py-3 bg-white border border-gray-200
+                      rounded-xl hover:bg-gray-50
+                      disabled:opacity-40
+                      disabled:cursor-not-allowed
+                      cursor-pointer transition"
+                    >
+
+                      <ChevronLeft size={18} />
+
+                      Previous
+
+                    </button>
+
+
+                    <span
+                      aria-current="page"
+                      className="text-sm font-medium text-gray-700"
+                    >
+
+                      Page {currentPage} of {totalPages}
+
+                    </span>
+
+
+                    <button
+                      type="button"
+                      disabled={!hasMore}
+                      onClick={() =>
+                        handlePageChange(currentPage + 1)
+                      }
+                      className="flex items-center gap-2
+                      px-4 py-3 bg-blue-600 text-white
+                      rounded-xl hover:bg-blue-700
+                      disabled:opacity-40
+                      disabled:cursor-not-allowed
+                      cursor-pointer transition"
+                    >
+
+                      Next
+
+                      <ChevronRight size={18} />
+
+                    </button>
+
+                  </nav>
+
+                )}
+
+              </>
+
+
+            ) : total > 0 && currentPage > 1 ? (
+
+              <div className="text-center py-20">
+
+                <p className="text-gray-600">
+                  This page is unavailable.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(1)}
+                  className="mt-5 bg-blue-600 text-white
+                  px-5 py-3 rounded-xl cursor-pointer"
+                >
+
+                  Go to first page
+
+                </button>
+
               </div>
 
-            ) : filteredProducts.length > 0 ? (
-
-              /* Product Grid */
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-
-                {filteredProducts.map((product) => (
-
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                  />
-
-                ))}
-
-              </div>
 
             ) : (
 
+
               /* Empty Results */
 
-              <div className="flex flex-col items-center text-center py-20">
+              <div className="flex flex-col items-center
+              text-center py-20">
 
                 <div className="bg-gray-100 p-6 rounded-full mb-5">
 
@@ -422,10 +643,15 @@ function Home() {
                 </p>
 
                 <button
+                  type="button"
                   onClick={clearFilters}
-                  className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 cursor-pointer"
+                  className="mt-6 bg-blue-600 text-white
+                  px-6 py-3 rounded-xl hover:bg-blue-700
+                  cursor-pointer"
                 >
+
                   View All Products
+
                 </button>
 
               </div>
@@ -437,6 +663,7 @@ function Home() {
         </div>
 
       </section>
+
 
       {/* Recently Viewed Products */}
 
@@ -452,9 +679,8 @@ function Home() {
 
     </main>
 
-    
-
   );
+
 }
 
 export default Home;

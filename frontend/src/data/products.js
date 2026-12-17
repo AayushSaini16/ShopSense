@@ -156,18 +156,21 @@ const products = [
       "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop",
   },
   {
-    id: 12,
-    name: "Performance Training Shoes",
-    brand: "Adidas",
-    category: "Sports",
-    price: 3499,
-    originalPrice: 5499,
-    rating: 4.4,
-    reviews: 970,
-    
-    image:
-      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&auto=format&fit=crop",
-  },
+  id: 12,
+  name: "Performance Training Shoes",
+  brand: "Adidas",
+  category: "Sports",
+  price: 3499,
+  originalPrice: 5499,
+  rating: 4.4,
+  reviews: 970,
+
+  description:
+    "Performance training shoes designed for running, gym workouts and sports activities with supportive cushioning.",
+
+  image:
+    "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&auto=format&fit=crop",
+},
 ];
 
 export default products;
