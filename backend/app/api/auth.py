@@ -34,6 +34,12 @@ from app.schemas.auth import (
 
 from app.api.dependencies import CurrentUser
 
+from fastapi import Response
+
+from app.core.config import get_settings
+
+from app.core.cookies import set_refresh_cookie
+
 
 # Prevent sensitive input from appearing
 # in authentication validation errors
@@ -122,16 +128,38 @@ def register_user(
     "/login",
     response_model=TokenResponse,
     status_code=status.HTTP_200_OK,
-    summary="Authenticate customer and issue access token",
+    summary="Authenticate customer and create session",
 )
 def login_user(
     credentials: UserLogin,
+    response: Response,
     service: AuthServiceDep,
 ):
 
     try:
 
-        return service.login(credentials)
+        token_response, refresh_token = (
+            service.login(credentials)
+        )
+
+        settings = get_settings()
+
+        cookie_lifetime = (
+            settings.REFRESH_TOKEN_EXPIRE_DAYS
+            * 24
+            * 60
+            * 60
+        )
+
+        set_refresh_cookie(
+            response=response,
+            refresh_token=refresh_token,
+            max_age=cookie_lifetime,
+        )
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return token_response
 
     except InvalidCredentialsError as error:
 
@@ -142,6 +170,8 @@ def login_user(
                 "WWW-Authenticate": "Bearer"
             },
         ) from error
+
+    
 # Retrieve currently authenticated customer
 
 @router.get(

@@ -11,8 +11,18 @@ from app.core.security import (
 
 from app.core.jwt import create_access_token
 
+from app.core.refresh import (
+    generate_refresh_token,
+    hash_refresh_token,
+    get_refresh_expiration,
+)
+
 from app.repositories.user_repository import (
     UserRepository,
+)
+
+from app.repositories.refresh_token_repository import (
+    RefreshTokenRepository,
 )
 
 from app.schemas.user import (
@@ -28,8 +38,6 @@ from app.schemas.auth import (
 
 settings = get_settings()
 
-
-# Dummy hash for unknown accounts
 
 DUMMY_PASSWORD_HASH = password_hasher.hash(
     "ShopSense internal dummy verification value"
@@ -51,6 +59,10 @@ class AuthService:
         self.db = db
 
         self.user_repository = UserRepository(db)
+
+        self.refresh_token_repository = (
+            RefreshTokenRepository(db)
+        )
 
 
     # Customer registration
@@ -96,7 +108,7 @@ class AuthService:
     def login(
         self,
         credentials: UserLogin,
-    ) -> TokenResponse:
+    ) -> tuple[TokenResponse, str]:
 
         user = self.user_repository.get_by_email(
             str(credentials.email)
@@ -124,36 +136,71 @@ class AuthService:
             raise InvalidCredentialsError()
 
 
-        # Upgrade older password hashes
+        try:
 
-        if needs_rehash(user.password_hash):
+            # Upgrade outdated password hashes
 
-            try:
+            if needs_rehash(user.password_hash):
 
-                user.password_hash = password_hasher.hash(
-                    password
+                user.password_hash = (
+                    password_hasher.hash(password)
                 )
 
-                self.db.commit()
 
-            except Exception:
+            # Generate access token
 
-                self.db.rollback()
+            access_token = create_access_token(
+                user.id
+            )
 
-                raise
+
+            # Generate refresh token
+
+            refresh_token = generate_refresh_token()
 
 
-        # Generate JWT
+            # Hash refresh token
 
-        access_token = create_access_token(
-            user.id
-        )
+            token_hash = hash_refresh_token(
+                refresh_token
+            )
 
-        return TokenResponse(
-            access_token=access_token,
-            token_type="bearer",
-            expires_in=(
-                settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES
-                * 60
-            ),
-        )
+
+            # Calculate session expiration
+
+            expires_at = get_refresh_expiration()
+
+
+            # Store refresh token hash
+
+            self.refresh_token_repository.create(
+                user_id=user.id,
+                token_hash=token_hash,
+                expires_at=expires_at,
+            )
+
+
+            # Prepare access token response
+
+            token_response = TokenResponse(
+                access_token=access_token,
+                token_type="bearer",
+                expires_in=(
+                    settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+                    * 60
+                ),
+            )
+
+
+            # Commit the complete transaction
+
+            self.db.commit()
+
+            return token_response, refresh_token
+
+
+        except Exception:
+
+            self.db.rollback()
+
+            raise
