@@ -27,10 +27,14 @@ class ProductService:
         category: str | None = None,
         min_price: int | None = None,
         max_price: int | None = None,
+        min_rating: float | None = None,
+        min_discount: int | None = None,
         sort_by: str = "default",
         limit: int = 12,
         offset: int = 0,
     ) -> PaginatedProductResponse:
+
+        # Validate price range
 
         if (
             min_price is not None
@@ -41,16 +45,19 @@ class ProductService:
                 "Minimum price cannot exceed maximum price"
             )
 
+        # Retrieve filtered products
+
         return self.repository.get_products(
             search=search,
             category=category,
             min_price=min_price,
             max_price=max_price,
+            min_rating=min_rating,
+            min_discount=min_discount,
             sort_by=sort_by,
             limit=limit,
             offset=offset,
         )
-
     # Retrieve a single product
 
     def get_product_by_id(

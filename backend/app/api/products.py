@@ -77,7 +77,6 @@ SortOption = Literal[
     summary="Retrieve, filter and sort products",
 )
 def get_products(
-
     service: ProductServiceDep,
 
     q: Annotated[
@@ -100,6 +99,16 @@ def get_products(
         Query(ge=0),
     ] = None,
 
+    min_rating: Annotated[
+        float | None,
+        Query(ge=0, le=5),
+    ] = None,
+
+    min_discount: Annotated[
+        int | None,
+        Query(ge=0, le=100),
+    ] = None,
+
     sort_by: SortOption = "default",
 
     limit: Annotated[
@@ -111,7 +120,6 @@ def get_products(
         int,
         Query(ge=0),
     ] = 0,
-
 ):
 
     try:
@@ -121,6 +129,8 @@ def get_products(
             category=category,
             min_price=min_price,
             max_price=max_price,
+            min_rating=min_rating,
+            min_discount=min_discount,
             sort_by=sort_by,
             limit=limit,
             offset=offset,
@@ -132,8 +142,7 @@ def get_products(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
         ) from error
-
-
+    
 # GET: Retrieve one product
 
 @router.get(

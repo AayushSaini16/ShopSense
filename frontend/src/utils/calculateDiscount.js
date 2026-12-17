@@ -5,7 +5,7 @@ function calculateDiscount(originalPrice, price) {
   }
 
   return Math.round(
-    ((originalPrice - price) / originalPrice) * 100
+    ((originalPrice - price) * 100) / originalPrice
   );
 
 }

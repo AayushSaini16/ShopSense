@@ -6,6 +6,8 @@ export function getProducts({
   category = "",
   minPrice,
   maxPrice,
+  minRating = 0,
+  minDiscount = 0,
   sortBy = "default",
   limit = 12,
   offset = 0,
@@ -36,6 +38,14 @@ export function getProducts({
     maxPrice !== ""
   ) {
     params.set("max_price", String(maxPrice));
+  }
+
+  if (minRating > 0) {
+    params.set("min_rating", String(minRating));
+  }
+
+  if (minDiscount > 0) {
+    params.set("min_discount", String(minDiscount));
   }
 
   params.set("sort_by", sortBy);

@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import Numeric, cast, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, contains_eager
 
@@ -82,6 +82,8 @@ class PostgresProductRepository:
         category: str | None = None,
         min_price: int | None = None,
         max_price: int | None = None,
+        min_rating: float | None = None,
+        min_discount: int | None = None,
         sort_by: str = "default",
         limit: int = 12,
         offset: int = 0,
@@ -138,6 +140,34 @@ class PostgresProductRepository:
 
             statement = statement.where(
                 Product.price <= max_price
+            )
+
+            # Minimum customer rating
+
+        if min_rating is not None:
+
+            statement = statement.where(
+                Product.initial_rating >= min_rating
+            )
+
+
+        # Minimum discount percentage
+
+        if min_discount is not None:
+
+            discount_percentage = func.round(
+                (
+                    cast(
+                        Product.original_price - Product.price,
+                        Numeric,
+                    )
+                    * 100
+                )
+                / Product.original_price
+            )
+
+            statement = statement.where(
+                discount_percentage >= min_discount
             )
 
         # Count matching products before pagination

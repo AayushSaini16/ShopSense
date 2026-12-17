@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 
 import { getProducts } from "../services/productService";
 
-import calculateDiscount from "../utils/calculateDiscount";
-
 
 function useProducts({
   search = "",
   category = "All",
-  minPrice = "",
-  maxPrice = "",
+  minPrice,
+  maxPrice,
   minRating = 0,
   minDiscount = 0,
   sortBy = "default",
@@ -37,6 +35,7 @@ function useProducts({
 
     const controller = new AbortController();
 
+
     async function fetchProducts() {
 
       setResult({
@@ -51,95 +50,27 @@ function useProducts({
 
         const offset = (page - 1) * limit;
 
-        const filters = {
+        const response = await getProducts({
           search,
           category,
           minPrice,
           maxPrice,
+          minRating,
+          minDiscount,
           sortBy,
+          limit,
+          offset,
           signal: controller.signal,
-        };
-
-        const requiresLocalFiltering =
-          minRating > 0 || minDiscount > 0;
-
-        let products;
-        let total;
-        let hasMore;
-
-        if (requiresLocalFiltering) {
-
-          // Temporary support for rating and discount
-
-          const allProducts = [];
-
-          let currentOffset = 0;
-
-          while (true) {
-
-            const response = await getProducts({
-              ...filters,
-              limit: 100,
-              offset: currentOffset,
-            });
-
-            allProducts.push(...response.items);
-
-            if (
-              !response.has_more ||
-              response.items.length === 0
-            ) {
-              break;
-            }
-
-            currentOffset += response.items.length;
-          }
-
-          const filteredProducts = allProducts.filter(
-            (product) => {
-
-              const discount = calculateDiscount(
-                product.originalPrice,
-                product.price
-              );
-
-              return (
-                product.rating >= minRating &&
-                discount >= minDiscount
-              );
-            }
-          );
-
-          total = filteredProducts.length;
-
-          products = filteredProducts.slice(
-            offset,
-            offset + limit
-          );
-
-          hasMore = offset + limit < total;
-
-        } else {
-
-          const response = await getProducts({
-            ...filters,
-            limit,
-            offset,
-          });
-
-          products = response.items;
-          total = response.total;
-          hasMore = response.has_more;
-        }
+        });
 
         if (controller.signal.aborted) {
           return;
         }
 
         setResult({
-          products,
-          total,
-          hasMore,
+          products: response.items,
+          total: response.total,
+          hasMore: response.has_more,
           loading: false,
           error: null,
         });
@@ -150,7 +81,10 @@ function useProducts({
           return;
         }
 
-        console.error("Product fetch failed:", error);
+        console.error(
+          "Product fetch failed:",
+          error
+        );
 
         setResult({
           products: [],
