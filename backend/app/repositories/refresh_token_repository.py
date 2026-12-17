@@ -139,3 +139,49 @@ class RefreshTokenRepository:
         )
 
         self.db.execute(statement)
+
+        # Revoke all refresh tokens belonging to a customer
+
+    def revoke_all_for_user(
+        self,
+        user_id: int,
+        revoked_at: datetime,
+    ) -> None:
+
+        statement = (
+            update(RefreshToken)
+            .where(
+                RefreshToken.user_id == user_id,
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(
+                revoked_at=revoked_at
+            )
+        )
+
+        self.db.execute(statement)
+
+
+    # Retrieve active refresh sessions
+
+    def get_active_sessions(
+        self,
+        user_id: int,
+        current_time: datetime,
+    ) -> list[RefreshToken]:
+
+        statement = (
+            select(RefreshToken)
+            .where(
+                RefreshToken.user_id == user_id,
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > current_time,
+            )
+            .order_by(
+                RefreshToken.created_at.desc()
+            )
+        )
+
+        return list(
+            self.db.scalars(statement).all()
+        )

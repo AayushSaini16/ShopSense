@@ -9,6 +9,12 @@ from pydantic import (
     field_validator,
 )
 
+from datetime import datetime
+
+from uuid import UUID
+
+
+
 
 class UserLogin(BaseModel):
 
@@ -44,3 +50,21 @@ class TokenResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"
 
     expires_in: int = Field(gt=0)
+
+
+# Active refresh session response
+
+class SessionResponse(BaseModel):
+
+    family_id: UUID
+
+    last_issued_at: datetime
+
+    expires_at: datetime
+
+
+# Generic message response
+
+class MessageResponse(BaseModel):
+
+    message: str

@@ -4,6 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 
+from sqlalchemy import select
+
+from app.models import User
+
 from app.core.security import (
     hash_password,
     verify_password,
@@ -35,6 +39,7 @@ from app.schemas.user import (
 from app.schemas.auth import (
     UserLogin,
     TokenResponse,
+    SessionResponse,
 )
 
 
@@ -346,3 +351,126 @@ class AuthService:
             self.db.rollback()
 
             raise
+
+    # Logout from current refresh session
+
+    def logout(
+        self,
+        raw_token: str | None,
+    ) -> None:
+
+        if not raw_token or len(raw_token) > 256:
+
+            return
+
+        token_hash = hash_refresh_token(
+            raw_token
+        )
+
+        repository = self.refresh_token_repository
+
+        try:
+
+            user = repository.lock_token_owner(
+                token_hash
+            )
+
+            if user is None:
+
+                self.db.rollback()
+
+                return
+
+            existing_token = repository.get_for_update(
+                token_hash
+            )
+
+            if existing_token is None:
+
+                self.db.rollback()
+
+                return
+
+            now = datetime.now(timezone.utc)
+
+            repository.revoke_family(
+                family_id=existing_token.family_id,
+                revoked_at=now,
+            )
+
+            self.db.commit()
+
+        except Exception:
+
+            self.db.rollback()
+
+            raise
+
+
+    # Logout from every refresh session
+
+    def logout_all(
+        self,
+        user_id: int,
+    ) -> None:
+
+        try:
+
+            # Serialize with refresh operations
+
+            statement = (
+                select(User)
+                .where(User.id == user_id)
+                .with_for_update()
+            )
+
+            user = self.db.scalar(statement)
+
+            if user is None:
+
+                raise InvalidCredentialsError()
+
+            now = datetime.now(timezone.utc)
+
+            self.refresh_token_repository.revoke_all_for_user(
+                user_id=user_id,
+                revoked_at=now,
+            )
+
+            self.db.commit()
+
+        except Exception:
+
+            self.db.rollback()
+
+            raise
+
+
+    # List active refresh sessions
+
+    def get_active_sessions(
+        self,
+        user_id: int,
+    ) -> list[SessionResponse]:
+
+        now = datetime.now(timezone.utc)
+
+        sessions = (
+            self.refresh_token_repository
+            .get_active_sessions(
+                user_id=user_id,
+                current_time=now,
+            )
+        )
+
+        return [
+
+            SessionResponse(
+                family_id=session.family_id,
+                last_issued_at=session.created_at,
+                expires_at=session.expires_at,
+            )
+
+            for session in sessions
+
+        ]

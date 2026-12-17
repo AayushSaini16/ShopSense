@@ -50,6 +50,11 @@ from app.core.cookies import clear_refresh_cookie
 
 from app.api.dependencies import verify_request_origin
 
+from app.schemas.auth import (
+    SessionResponse,
+    MessageResponse,
+)
+
 
 # Prevent sensitive input from appearing
 # in authentication validation errors
@@ -263,3 +268,84 @@ def refresh_access_token(
         clear_refresh_cookie(error_response)
 
         return error_response
+
+
+# Logout from current device
+
+@router.post(
+    "/logout",
+    response_model=MessageResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Logout from current device",
+    dependencies=[
+        Depends(verify_request_origin)
+    ],
+)
+def logout_user(
+    request: Request,
+    response: Response,
+    service: AuthServiceDep,
+):
+
+    raw_token = request.cookies.get(
+        REFRESH_COOKIE_NAME
+    )
+
+    service.logout(raw_token)
+
+    clear_refresh_cookie(response)
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return MessageResponse(
+        message="Logged out successfully"
+    )
+
+
+# Logout from all devices
+
+@router.post(
+    "/logout-all",
+    response_model=MessageResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Revoke all customer refresh sessions",
+    dependencies=[
+        Depends(verify_request_origin)
+    ],
+)
+def logout_all_devices(
+    response: Response,
+    current_user: CurrentUser,
+    service: AuthServiceDep,
+):
+
+    service.logout_all(current_user.id)
+
+    clear_refresh_cookie(response)
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return MessageResponse(
+        message="All refresh sessions revoked successfully"
+    )
+
+
+# Retrieve active sessions
+
+@router.get(
+    "/sessions",
+    response_model=list[SessionResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Retrieve active customer refresh sessions",
+)
+def get_active_sessions(
+    response: Response,
+    current_user: CurrentUser,
+    service: AuthServiceDep,
+):
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return service.get_active_sessions(
+        current_user.id
+    )
