@@ -12,6 +12,7 @@ from sqlalchemy import (
     Text,
     func,
     true,
+    Float,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -27,13 +28,25 @@ class Product(Base):
 
     __table_args__ = (
         CheckConstraint(
+            "initial_rating >= 0 AND initial_rating <= 5",
+            name="ck_products_initial_rating_range",
+        ),
+
+        CheckConstraint(
+            "initial_review_count >= 0",
+            name="ck_products_initial_review_count",
+        ),
+
+        CheckConstraint(
             "price > 0",
             name="ck_products_price_positive",
         ),
+
         CheckConstraint(
             "original_price >= price",
             name="ck_products_original_price",
         ),
+        
         CheckConstraint(
             "stock >= 0",
             name="ck_products_stock_non_negative",
@@ -84,6 +97,20 @@ class Product(Base):
     image: Mapped[str] = mapped_column(
         Text,
         nullable=False,
+    )
+
+    initial_rating: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+        default=0.0,
+        server_default="0",
+    )
+
+    initial_review_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0",
     )
 
     stock: Mapped[int] = mapped_column(
