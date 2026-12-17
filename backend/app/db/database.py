@@ -3,6 +3,9 @@ from sqlalchemy.engine import URL
 
 from app.core.config import get_settings
 
+from collections.abc import Generator
+from sqlalchemy.orm import Session, sessionmaker
+
 
 settings = get_settings()
 
@@ -37,3 +40,23 @@ engine = create_engine(
     echo=False,
 
 )
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    expire_on_commit=False,
+)
+
+
+def get_db() -> Generator[Session, None, None]:
+    db = SessionLocal()
+
+    try:
+        yield db
+
+    except Exception:
+        db.rollback()
+        raise
+
+    finally:
+        db.close()
