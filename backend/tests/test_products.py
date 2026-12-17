@@ -409,3 +409,88 @@ def test_deleted_products_excluded_from_listing(
     ]
 
     assert 1 not in product_ids
+
+def test_batch_products_preserve_order(client):
+
+    response = client.get(
+        f"{BASE_URL}/batch",
+        params={"ids": [5, 2, 8, 1]},
+    )
+
+    assert response.status_code == 200
+
+    assert [
+        product["id"]
+        for product in response.json()
+    ] == [5, 2, 8, 1]
+
+
+def test_batch_products_remove_duplicates(client):
+
+    response = client.get(
+        f"{BASE_URL}/batch",
+        params={"ids": [5, 2, 5, 1]},
+    )
+
+    assert response.status_code == 200
+
+    assert [
+        product["id"]
+        for product in response.json()
+    ] == [5, 2, 1]
+
+
+def test_batch_products_ignore_missing_ids(client):
+
+    response = client.get(
+        f"{BASE_URL}/batch",
+        params={"ids": [1, 999999, 2]},
+    )
+
+    assert response.status_code == 200
+
+    assert [
+        product["id"]
+        for product in response.json()
+    ] == [1, 2]
+
+
+def test_batch_products_invalid_id(client):
+
+    response = client.get(
+        f"{BASE_URL}/batch",
+        params={"ids": [1, -5]},
+    )
+
+    assert response.status_code == 422
+
+
+def test_batch_products_limit(client):
+
+    response = client.get(
+        f"{BASE_URL}/batch",
+        params={"ids": list(range(1, 22))},
+    )
+
+    assert response.status_code == 422
+
+
+def test_batch_excludes_deleted_products(client):
+
+    deleted = client.delete(
+        f"{BASE_URL}/1"
+    )
+
+    assert deleted.status_code == 204
+
+    response = client.get(
+        f"{BASE_URL}/batch",
+        params={"ids": [1, 2]},
+    )
+
+    assert response.status_code == 200
+
+    assert [
+        product["id"]
+        for product in response.json()
+    ] == [2]

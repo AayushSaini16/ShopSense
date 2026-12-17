@@ -277,6 +277,55 @@ class PostgresProductRepository:
 
         return self._to_response(product)
 
+        # Retrieve multiple products using IDs
+
+    def get_by_ids(
+        self,
+        product_ids: list[int],
+    ) -> list[ProductResponse]:
+
+        if not product_ids:
+            return []
+
+        # Remove duplicates while preserving order
+
+        unique_ids = list(
+            dict.fromkeys(product_ids)
+        )
+
+        # Retrieve active products
+
+        statement = (
+            select(Product)
+            .join(Product.category)
+            .options(
+                contains_eager(Product.category)
+            )
+            .where(
+                Product.id.in_(unique_ids),
+                Product.is_active.is_(True),
+            )
+        )
+
+        products = self.db.scalars(
+            statement
+        ).all()
+
+        # Create an ID-to-product mapping
+
+        product_map = {
+            product.id: self._to_response(product)
+            for product in products
+        }
+
+        # Restore the original browsing order
+
+        return [
+            product_map[product_id]
+            for product_id in unique_ids
+            if product_id in product_map
+        ]
+
     # -----------------------------------------
     # Create product
     # -----------------------------------------

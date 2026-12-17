@@ -1,10 +1,34 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Link,
-  useParams,
   useNavigate,
+  useParams,
 } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  Heart,
+  Star,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Truck,
+} from "lucide-react";
+
+import useShop from "../hooks/useShop.js";
+
+import useProduct from "../hooks/useProduct.js";
+
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
+
+import formatPrice from "../utils/formatPrice.js";
+
+import calculateDiscount from "../utils/calculateDiscount.js";
+
+import {
+  addRecentlyViewed,
+} from "../utils/recentlyViewed.js";
 
 import ProductImage from "../components/ProductImage.jsx";
 
@@ -12,75 +36,67 @@ import RelatedProducts from "../components/RelatedProducts.jsx";
 
 import RecentlyViewed from "../components/RecentlyViewed.jsx";
 
-import {
-  addRecentlyViewed,
-} from "../utils/recentlyViewed.js";
+import ProductError from "../components/ProductError.jsx";
 
-import useDocumentTitle from "../hooks/useDocumentTitle.js";
+import ProductNotFound from "../components/ProductNotFound.jsx";
 
-import {
-  ArrowLeft,
-  ShoppingCart,
-  Heart,
-  Star,
-  Minus,
-  Plus,
-  Truck,
-  PackageX,
-} from "lucide-react";
+import ProductDetailsSkeleton from "../components/ProductDetailsSkeleton.jsx";
 
-import products from "../data/products.js";
 
-import useShop from "../hooks/useShop.js";
-
-import formatPrice from "../utils/formatPrice.js";
-
-import calculateDiscount from "../utils/calculateDiscount.js";
-
+// Product page
 
 function ProductDetails() {
 
   const { id } = useParams();
 
-  const product = products.find(
-    (item) => String(item.id) === id
+  const {
+    product,
+    loading,
+    error,
+    notFound,
+    retry,
+  } = useProduct(id);
+
+
+  useDocumentTitle(
+    product
+      ? product.name
+      : notFound
+      ? "Product Not Found"
+      : "Product Details"
   );
 
-useDocumentTitle(
-  product?.name ?? "Product Not Found"
-);
 
-  // Invalid product handling
+  // Loading state
 
-  if (!product) {
+  if (loading) {
+
+    return <ProductDetailsSkeleton />;
+
+  }
+
+
+  // Product unavailable
+
+  if (notFound) {
+
+    return <ProductNotFound />;
+
+  }
+
+
+  // Network or server error
+
+  if (error) {
 
     return (
 
-      <main className="max-w-7xl mx-auto px-6 py-24">
+      <main className="max-w-7xl mx-auto px-6 py-12">
 
-        <div className="flex flex-col items-center text-center">
-
-          <PackageX
-            size={70}
-            className="text-gray-400 mb-6"
-          />
-
-          <h1 className="text-3xl font-bold text-gray-900">
-            Product Not Found
-          </h1>
-
-          <p className="text-gray-500 mt-3">
-            The requested product is unavailable.
-          </p>
-
-          <Link
-            to="/"
-            className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700"
-          >
-            Return to Homepage
-          </Link>
-
-        </div>
+        <ProductError
+          message={error}
+          onRetry={retry}
+        />
 
       </main>
 
@@ -88,27 +104,41 @@ useDocumentTitle(
 
   }
 
+
+  if (!product) {
+
+    return <ProductNotFound />;
+
+  }
+
+
   return (
-    <ProductView
+
+    <ProductDetailsContent
       key={product.id}
       product={product}
     />
+
   );
+
 }
 
 
-function ProductView({ product }) {
+// Product details content
+
+function ProductDetailsContent({ product }) {
 
   const navigate = useNavigate();
 
+  const [quantity, setQuantity] = useState(1);
+
   const {
+    cart,
     addToCart,
     toggleWishlist,
     isWishlisted,
-    cart,
   } = useShop();
 
-  const [quantity, setQuantity] = useState(1);
 
   const {
     id,

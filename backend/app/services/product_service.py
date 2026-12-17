@@ -69,6 +69,17 @@ class ProductService:
             product_id
         )
 
+        # Retrieve multiple products by IDs
+
+    def get_products_by_ids(
+        self,
+        product_ids: list[int],
+    ) -> list[ProductResponse]:
+
+        return self.repository.get_by_ids(
+            product_ids
+        )
+
     # Create a product
 
     def create_product(

@@ -121,3 +121,29 @@ export function deleteProduct(productId) {
     }
   );
 }
+
+export function getProductsByIds(
+  productIds,
+  signal
+) {
+
+  if (!productIds.length) {
+
+    return Promise.resolve([]);
+
+  }
+
+  const params = new URLSearchParams();
+
+  productIds.forEach((id) => {
+
+    params.append("ids", String(id));
+
+  });
+
+  return apiRequest(
+    `/products/batch?${params.toString()}`,
+    { signal }
+  );
+
+}

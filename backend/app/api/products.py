@@ -69,6 +69,36 @@ SortOption = Literal[
 ]
 
 
+# GET: Retrieve multiple products using IDs
+
+@router.get(
+    "/batch",
+    response_model=list[ProductResponse],
+    summary="Retrieve multiple products by IDs",
+)
+def get_products_batch(
+
+    service: ProductServiceDep,
+
+    ids: Annotated[
+        list[int],
+        Query(
+            min_length=1,
+            max_length=20,
+        ),
+    ],
+
+):
+
+    if any(product_id <= 0 for product_id in ids):
+
+        raise HTTPException(
+            status_code=422,
+            detail="Product IDs must be positive integers",
+        )
+
+    return service.get_products_by_ids(ids)
+
 # GET: Retrieve products
 
 @router.get(
