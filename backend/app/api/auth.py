@@ -24,6 +24,12 @@ from app.schemas.user import (
 from app.services.auth_service import (
     AuthService,
     EmailAlreadyRegisteredError,
+    InvalidCredentialsError,
+)
+
+from app.schemas.auth import (
+    UserLogin,
+    TokenResponse,
 )
 
 
@@ -105,4 +111,32 @@ def register_user(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Unable to register with these details.",
+        ) from error
+
+
+# Customer login
+
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Authenticate customer and issue access token",
+)
+def login_user(
+    credentials: UserLogin,
+    service: AuthServiceDep,
+):
+
+    try:
+
+        return service.login(credentials)
+
+    except InvalidCredentialsError as error:
+
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
+            headers={
+                "WWW-Authenticate": "Bearer"
+            },
         ) from error

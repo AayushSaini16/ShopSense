@@ -25,3 +25,5 @@ alembic>=1.13,<2.0
 
 argon2-cffi
 email-validator
+
+PyJWT>=2.10.1,<3

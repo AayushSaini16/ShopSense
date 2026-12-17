@@ -33,6 +33,18 @@ class Settings(BaseSettings):
     DB_USER: str
 
     DB_PASSWORD: SecretStr
+    
+    # JWT configuration
+
+    JWT_SECRET_KEY: SecretStr = Field(
+        min_length=64,
+    )
+
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(
+        default=15,
+        ge=1,
+        le=60,
+    )
 
 
 @lru_cache
