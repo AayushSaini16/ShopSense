@@ -136,3 +136,26 @@ def verify_request_origin(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Untrusted request origin",
         )
+
+# Administrator authorization
+
+def require_admin(
+    current_user: CurrentUser,
+) -> User:
+
+    if current_user.role != "admin":
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator access required",
+        )
+
+    return current_user
+
+
+# Reusable administrator dependency
+
+AdminUser = Annotated[
+    User,
+    Depends(require_admin),
+]

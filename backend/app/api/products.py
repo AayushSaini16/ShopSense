@@ -32,6 +32,7 @@ from app.services.product_service import (
     ProductService,
 )
 
+from app.api.dependencies import AdminUser
 
 router = APIRouter(
     prefix="/products",
@@ -210,6 +211,7 @@ def get_product(
 def create_product(
     product: ProductCreate,
     service: ProductServiceDep,
+    admin: AdminUser,
 ):
 
     return service.create_product(product)
@@ -226,6 +228,7 @@ def replace_product(
     product_id: ProductId,
     product: ProductReplace,
     service: ProductServiceDep,
+    admin: AdminUser,
 ):
 
     updated_product = service.replace_product(
@@ -254,6 +257,7 @@ def update_product(
     product_id: ProductId,
     product: ProductUpdate,
     service: ProductServiceDep,
+    admin: AdminUser,
 ):
 
     try:
@@ -298,6 +302,7 @@ def update_product(
 def delete_product(
     product_id: ProductId,
     service: ProductServiceDep,
+    admin: AdminUser,
 ):
 
     deleted = service.delete_product(

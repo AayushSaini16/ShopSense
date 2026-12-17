@@ -222,3 +222,52 @@ def client(seeded_database):
             app.dependency_overrides[get_db] = (
                 previous_override
             )
+
+
+# Administrator testing client
+
+@pytest.fixture
+def admin_client(client, db_session):
+
+    from app.core.jwt import create_access_token
+
+    from app.core.security import hash_password
+
+    from app.models import User
+
+
+    admin = User(
+        name="Test Administrator",
+        email="testadmin@example.com",
+        password_hash=hash_password(
+            "ShopSense Admin Testing Password!"
+        ),
+        role="admin",
+        is_active=True,
+    )
+
+    db_session.add(admin)
+
+    db_session.commit()
+
+
+    access_token = create_access_token(
+        admin.id
+    )
+
+
+    client.headers.update({
+        "Authorization": f"Bearer {access_token}"
+    })
+
+
+    try:
+
+        yield client
+
+    finally:
+
+        client.headers.pop(
+            "Authorization",
+            None,
+        )
