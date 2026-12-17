@@ -4,6 +4,8 @@ from app.api.products import router as product_router
 
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.auth import router as auth_router
+
 
 app = FastAPI(
     title="ShopSense API",
@@ -47,6 +49,11 @@ app.add_middleware(
 
 app.include_router(
     product_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    auth_router,
     prefix="/api/v1",
 )
 
