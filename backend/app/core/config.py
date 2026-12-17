@@ -33,7 +33,17 @@ class Settings(BaseSettings):
     DB_USER: str
 
     DB_PASSWORD: SecretStr
-    
+
+    # Refresh token configuration
+
+    REFRESH_TOKEN_EXPIRE_DAYS: int = Field(
+        default=7,
+        ge=1,
+        le=30,
+    )
+
+    REFRESH_COOKIE_SECURE: bool = True
+
     # JWT configuration
 
     JWT_SECRET_KEY: SecretStr = Field(
