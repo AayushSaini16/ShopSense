@@ -12,38 +12,14 @@ import SearchBar from "./SearchBar.jsx";
 
 import useAuth from "../hooks/useAuth.js";
 
-import toast from "react-hot-toast";
+import ProfileDropdown from "./ProfileDropdown.jsx";
 
 function Navbar() {
 
   const { cartCount, wishlistCount } = useShop();
 
-  const {
-    user,
-    isAuthenticated,
-    logout,
-  } = useAuth();
+  const { isAuthenticated } = useAuth();
 
-
-  async function handleLogout() {
-
-    try {
-
-      await logout();
-
-      toast.success(
-        "Logged out successfully"
-      );
-
-    } catch {
-
-      toast.error(
-        "Signed out locally. Server logout could not be confirmed."
-      );
-
-    }
-
-  }
 
   return (
 
@@ -128,64 +104,31 @@ function Navbar() {
 
             {/* Login */}
 
-            {/* Customer Authentication */}
+ {/* Customer Authentication */}
 
 {isAuthenticated ? (
 
-  <div className="flex items-center gap-3">
-
-    <div className="flex items-center gap-2">
-
-      <div className="flex items-center justify-center
-      h-9 w-9 bg-blue-100 text-blue-700
-      font-bold rounded-full">
-
-        {user.name.charAt(0).toUpperCase()}
-
-      </div>
-
-      <span className="hidden lg:block
-      text-sm font-semibold text-gray-800">
-
-        {user.name.split(" ")[0]}
-
-      </span>
-
-    </div>
-
-
-    <button
-      type="button"
-      onClick={handleLogout}
-      className="text-sm font-medium text-red-600
-      hover:text-red-700 cursor-pointer"
-    >
-
-      Logout
-
-    </button>
-
-  </div>
+  <ProfileDropdown />
 
 ) : (
 
   <Link
-  to="/login"
-  aria-label="Login"
-  className="flex items-center gap-2
-  bg-blue-600 text-white px-4 py-2.5
-  rounded-full hover:bg-blue-700 transition"
->
+    to="/login"
+    aria-label="Login"
+    className="flex items-center gap-2
+    bg-blue-600 text-white px-4 py-2.5
+    rounded-full hover:bg-blue-700 transition"
+  >
 
-  <User size={18} />
+    <User size={18} />
 
-  <span className="hidden sm:block">
+    <span className="hidden sm:block">
 
-    Login
+      Login
 
-  </span>
+    </span>
 
-</Link>
+  </Link>
 
 )}
 

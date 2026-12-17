@@ -16,6 +16,10 @@ import Login from "./pages/Login.jsx";
 
 import Register from "./pages/Register.jsx";
 
+import Profile from "./pages/Profile.jsx";
+
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+
 
 function App() {
 
@@ -102,6 +106,16 @@ function App() {
   element={<Register />}
 />
 
+{/* Protected Customer Routes */}
+
+<Route element={<ProtectedRoute />}>
+
+  <Route
+    path="/profile"
+    element={<Profile />}
+  />
+
+</Route>
           <Route
             path="*"
             element={

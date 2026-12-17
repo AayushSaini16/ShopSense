@@ -3,8 +3,8 @@ import { useState } from "react";
 import {
   Link,
   Navigate,
+  useLocation,
 } from "react-router-dom";
-
 import {
   Mail,
   Loader2,
@@ -24,6 +24,19 @@ function Login() {
 
   useDocumentTitle("Login");
 
+  const location = useLocation();
+
+const from = location.state?.from;
+
+const redirectTo =
+  from?.pathname === "/profile"
+    ? {
+        pathname: "/profile",
+        search: from.search || "",
+        hash: from.hash || "",
+      }
+    : "/";
+
   const {
     login,
     isAuthenticated,
@@ -41,9 +54,9 @@ function Login() {
 
   if (isAuthenticated) {
 
-    return <Navigate to="/" replace />;
+  return <Navigate to={redirectTo} replace />;
 
-  }
+}
 
 
   async function handleSubmit(event) {
