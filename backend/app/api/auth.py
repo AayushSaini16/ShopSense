@@ -25,6 +25,7 @@ from app.services.auth_service import (
     AuthService,
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
+    InvalidRefreshTokenError,
 )
 
 from app.schemas.auth import (
@@ -39,6 +40,15 @@ from fastapi import Response
 from app.core.config import get_settings
 
 from app.core.cookies import set_refresh_cookie
+
+
+from fastapi.responses import JSONResponse
+
+from app.core.refresh import REFRESH_COOKIE_NAME
+
+from app.core.cookies import clear_refresh_cookie
+
+from app.api.dependencies import verify_request_origin
 
 
 # Prevent sensitive input from appearing
@@ -185,3 +195,71 @@ def get_my_profile(
 ):
 
     return current_user
+
+
+# Refresh access token and rotate refresh token
+
+@router.post(
+    "/refresh",
+    response_model=TokenResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Renew access token using refresh cookie",
+    dependencies=[
+        Depends(verify_request_origin)
+    ],
+)
+def refresh_access_token(
+    request: Request,
+    response: Response,
+    service: AuthServiceDep,
+):
+
+    raw_token = request.cookies.get(
+        REFRESH_COOKIE_NAME
+    )
+
+    if not raw_token:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required",
+        )
+
+
+    try:
+
+        (
+            token_response,
+            new_refresh_token,
+            remaining_seconds,
+        ) = service.refresh(raw_token)
+
+
+        # Replace existing cookie
+
+        set_refresh_cookie(
+            response=response,
+            refresh_token=new_refresh_token,
+            max_age=remaining_seconds,
+        )
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return token_response
+
+
+    except InvalidRefreshTokenError:
+
+        error_response = JSONResponse(
+            status_code=401,
+            content={
+                "detail": "Invalid or expired session"
+            },
+            headers={
+                "Cache-Control": "no-store"
+            },
+        )
+
+        clear_refresh_cookie(error_response)
+
+        return error_response

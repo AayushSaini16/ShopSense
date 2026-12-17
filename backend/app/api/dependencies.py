@@ -25,6 +25,8 @@ from app.repositories.user_repository import (
     UserRepository,
 )
 
+from fastapi import Request
+
 
 # Bearer authentication scheme
 
@@ -111,3 +113,26 @@ CurrentUser = Annotated[
     User,
     Depends(get_current_user),
 ]
+
+# Trusted origins for local development
+
+TRUSTED_ORIGINS = frozenset({
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+})
+
+
+def verify_request_origin(
+    request: Request,
+) -> None:
+
+    origin = request.headers.get("origin")
+
+    if origin not in TRUSTED_ORIGINS:
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Untrusted request origin",
+        )
