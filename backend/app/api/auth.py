@@ -32,6 +32,8 @@ from app.schemas.auth import (
     TokenResponse,
 )
 
+from app.api.dependencies import CurrentUser
+
 
 # Prevent sensitive input from appearing
 # in authentication validation errors
@@ -140,3 +142,16 @@ def login_user(
                 "WWW-Authenticate": "Bearer"
             },
         ) from error
+# Retrieve currently authenticated customer
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Retrieve current authenticated customer",
+)
+def get_my_profile(
+    current_user: CurrentUser,
+):
+
+    return current_user
