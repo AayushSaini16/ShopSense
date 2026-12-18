@@ -150,13 +150,27 @@ class RecommendationService:
 
         # Build or reuse the cached matrix
 
-        tfidf_matrix = build_tfidf_matrix(
+        try:
+
+            tfidf_matrix = build_tfidf_matrix(
             descriptions
         )
 
+        except ValueError as exc:
+
+            if "empty vocabulary" in str(exc):
+
+                return SimilarProductsResponse(
+                    product_id=product_id,
+                    count=0,
+                    items=[],
+                )
+
+            raise
+
         selected_index = product_to_index[
-            product_id
-        ]
+                    product_id
+                ]
 
         selected_vector = tfidf_matrix[
             selected_index

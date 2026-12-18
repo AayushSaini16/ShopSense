@@ -78,3 +78,10 @@ ml/.ipynb_checkpoints/
 
 # Jupyter
 **/.ipynb_checkpoints/
+
+# Testing and coverage
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+coverage.xml
