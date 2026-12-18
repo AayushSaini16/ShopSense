@@ -6,6 +6,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
 
+from app.api.recommendations import (
+    router as recommendation_router,
+)
+
 
 app = FastAPI(
     title="ShopSense API",
@@ -56,6 +60,14 @@ app.include_router(
     auth_router,
     prefix="/api/v1",
 )
+
+# Register recommendation routes
+
+app.include_router(
+    recommendation_router,
+    prefix="/api/v1",
+)
+
 
 
 @app.get("/", tags=["General"])
