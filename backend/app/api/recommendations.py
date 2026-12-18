@@ -20,6 +20,16 @@ from app.services.recommendation_service import (
 )
 
 
+from app.api.dependencies import CurrentUser
+
+from app.services.personalized_service import (
+    PersonalizedRecommendationService,
+)
+
+from app.schemas.recommendation import (
+    PersonalizedProductsResponse,
+)
+
 router = APIRouter(
     prefix="/recommendations",
     tags=["Recommendations"],
@@ -66,3 +76,32 @@ def get_similar_products(
         )
 
     return result
+
+
+@router.get(
+    "/personalized",
+    response_model=PersonalizedProductsResponse,
+    summary="Get personalized product recommendations",
+)
+def get_personalized_recommendations(
+
+    current_user: CurrentUser,
+
+    limit: int = Query(
+        default=8,
+        ge=1,
+        le=20,
+    ),
+
+    db: Session = Depends(get_db),
+
+):
+
+    service = PersonalizedRecommendationService(
+        db
+    )
+
+    return service.recommend(
+        user_id=current_user.id,
+        limit=limit,
+    )

@@ -34,13 +34,13 @@ def build_tfidf_matrix(
 ):
 
     vectorizer = TfidfVectorizer(
-        lowercase=True,
-        ngram_range=(1, 2),
-        sublinear_tf=True,
-        norm="l2",
-        dtype=np.float32,
-        token_pattern=r"(?u)\b\w+\b",
-    )
+    lowercase=True,
+    stop_words="english",
+    ngram_range=(1, 2),
+    sublinear_tf=True,
+    norm="l2",
+    dtype=np.float32,
+)
 
     return vectorizer.fit_transform(
         descriptions
@@ -182,8 +182,10 @@ class RecommendationService:
 
         # Exclude unrelated products
 
+        MIN_SIMILARITY = 0.05
+
         ranked_indices = ranked_indices[
-            similarities[ranked_indices] > 0
+            similarities[ranked_indices] >= MIN_SIMILARITY
         ]
 
         # Retrieve top K product IDs

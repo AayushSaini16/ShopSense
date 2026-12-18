@@ -12,3 +12,11 @@ class SimilarProductsResponse(BaseModel):
     count: int = Field(ge=0)
 
     items: list[ProductResponse]
+
+class PersonalizedProductsResponse(BaseModel):
+
+    strategy: str
+
+    count: int = Field(ge=0)
+
+    items: list[ProductResponse]

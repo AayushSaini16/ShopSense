@@ -10,6 +10,10 @@ from app.api.recommendations import (
     router as recommendation_router,
 )
 
+from app.api.interactions import (
+    router as interaction_router,
+)
+
 
 app = FastAPI(
     title="ShopSense API",
@@ -65,6 +69,11 @@ app.include_router(
 
 app.include_router(
     recommendation_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    interaction_router,
     prefix="/api/v1",
 )
 
