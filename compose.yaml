@@ -1,0 +1,152 @@
+name: shopsense
+
+services:
+
+  db:
+
+    image: postgres:18
+
+    restart: unless-stopped
+
+    environment:
+
+      POSTGRES_DB: ${DB_NAME:?DB_NAME is required}
+
+      POSTGRES_USER: ${DB_USER:?DB_USER is required}
+
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+
+    volumes:
+
+      - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+        ]
+
+      interval: 5s
+
+      timeout: 5s
+
+      retries: 15
+
+      start_period: 10s
+
+    networks:
+
+      - shopsense_network
+
+
+  backend:
+
+    build:
+
+      context: ./backend
+
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    environment:
+
+      DB_HOST: db
+
+      DB_PORT: "5432"
+
+      DB_NAME: ${DB_NAME:?DB_NAME is required}
+
+      DB_USER: ${DB_USER:?DB_USER is required}
+
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
+
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-15}
+
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+
+      REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-false}
+
+    command:
+      - sh
+      - -c
+      - |
+        python -m alembic upgrade head &&
+        exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+    ports:
+
+      - "127.0.0.1:8000:8000"
+
+    depends_on:
+
+      db:
+
+        condition: service_healthy
+
+    healthcheck:
+
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+        ]
+
+      interval: 10s
+
+      timeout: 5s
+
+      retries: 12
+
+      start_period: 20s
+
+    networks:
+
+      - shopsense_network
+
+
+  frontend:
+
+    build:
+
+      context: ./frontend
+
+      dockerfile: Dockerfile
+
+      args:
+
+        VITE_API_BASE_URL: /api/v1
+
+    restart: unless-stopped
+
+    ports:
+
+      - "127.0.0.1:5173:80"
+
+    depends_on:
+
+      backend:
+
+        condition: service_healthy
+
+    networks:
+
+      - shopsense_network
+
+
+volumes:
+
+  postgres_data:
+
+
+networks:
+
+  shopsense_network:
+
+    driver: bridge

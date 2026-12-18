@@ -85,3 +85,12 @@ ml/.ipynb_checkpoints/
 htmlcov/
 .pytest_cache/
 coverage.xml
+
+# Docker environment secrets
+.env.docker
+.env.production
+.env.local
+
+# Allow environment templates
+!.env.docker.example
+!.env.example
