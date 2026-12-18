@@ -20,6 +20,8 @@ import Profile from "./pages/Profile.jsx";
 
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
+import RecommendationLab from "./pages/RecommendationLab.jsx";
+
 
 function App() {
 
@@ -76,9 +78,16 @@ function App() {
 
         <Routes>
 
+          
+
           <Route
             path="/"
             element={<Home />}
+          />
+
+          <Route
+            path="/recommendation-lab"
+            element={<RecommendationLab />}
           />
 
           <Route
@@ -95,6 +104,7 @@ function App() {
             path="/wishlist"
             element={<Wishlist />}
           />
+
 
         <Route
   path="/login"

@@ -6,6 +6,8 @@ import {
   User,
 } from "lucide-react";
 
+import { Brain } from "lucide-react";
+
 import useShop from "../hooks/useShop";
 
 import SearchBar from "./SearchBar.jsx";
@@ -57,6 +59,23 @@ function Navbar() {
           {/* Navigation Icons */}
 
           <div className="flex items-center gap-4 sm:gap-6 order-2 md:order-3">
+
+<Link
+  to="/recommendation-lab"
+  aria-label="Open ML Recommendation Lab"
+  title="ML Recommendation Lab"
+  className="flex shrink-0 items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 font-semibold text-blue-700 transition hover:border-blue-400 hover:bg-blue-100"
+>
+
+  <Brain size={21} />
+
+  <span className="hidden text-sm lg:inline">
+
+    ML Lab
+
+  </span>
+
+</Link>
 
             {/* Wishlist */}
 
