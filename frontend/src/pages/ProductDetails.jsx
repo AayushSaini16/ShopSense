@@ -1,4 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import useAuth from "../hooks/useAuth.js";
+
+import {
+  recordInteraction,
+} from "../services/interactionService.js";
 
 import {
   Link,
@@ -130,6 +136,10 @@ function ProductDetailsContent({ product }) {
 
   const navigate = useNavigate();
 
+  const { user, isAuthenticated } = useAuth();
+
+  const lastTrackedView = useRef(null);
+
   const [quantity, setQuantity] = useState(1);
 
   const {
@@ -168,11 +178,34 @@ function ProductDetailsContent({ product }) {
 
   // Record product viewing history
 
+// Maintain local browsing history
+
 useEffect(() => {
 
   addRecentlyViewed(id);
 
 }, [id]);
+
+
+// Record authenticated product views
+
+useEffect(() => {
+
+  if (!isAuthenticated || !user?.id || !id) {
+    return;
+  }
+
+  const viewKey = `${user.id}-${id}`;
+
+  if (lastTrackedView.current === viewKey) {
+    return;
+  }
+
+  lastTrackedView.current = viewKey;
+
+  void recordInteraction(id, "view");
+
+}, [id, user?.id, isAuthenticated]);
 
 
   // Increase selected quantity

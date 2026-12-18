@@ -22,6 +22,8 @@ import useDocumentTitle from "../hooks/useDocumentTitle.js";
 import useDebounce from "../hooks/useDebounce.js";
 import useProducts from "../hooks/useProducts.js";
 
+import RecommendedForYou from "../components/RecommendedForYou.jsx";
+
 
 const PRODUCTS_PER_PAGE = 12;
 
@@ -665,17 +667,19 @@ function Home() {
       </section>
 
 
-      {/* Recently Viewed Products */}
+      {/* Personalized and recently viewed products */}
 
-      {searchParams.toString() === "" && (
+{searchParams.toString() === "" && (
 
-        <div className="max-w-7xl mx-auto px-6">
+  <div className="max-w-7xl mx-auto px-6">
 
-          <RecentlyViewed />
+    <RecommendedForYou />
 
-        </div>
+    <RecentlyViewed />
 
-      )}
+  </div>
+
+)}
 
     </main>
 

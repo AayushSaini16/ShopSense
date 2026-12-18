@@ -2,6 +2,10 @@ import { useState, useEffect } from "react";
 import ShopContext from "./ShopContext";
 import toast from "react-hot-toast";
 
+import {
+  recordInteraction,
+} from "../services/interactionService.js";
+
 function loadStoredItems(key) {
   try {
     const storedItems = localStorage.getItem(key);
@@ -59,31 +63,67 @@ function ShopProvider({ children, userId = null }) {
 
   // Add product to cart
   function addToCart(product, quantity = 1) {
-    if (!Number.isSafeInteger(quantity) || quantity < 1) {
-      toast.error("Invalid product quantity");
-      return;
-    }
 
-    setCart((prevCart) => {
-      const existingProduct = prevCart.find(
-        (item) => item.id === product.id
+  if (!Number.isSafeInteger(quantity) || quantity < 1) {
+
+    toast.error("Invalid product quantity");
+
+    return;
+
+  }
+
+  setCart((prevCart) => {
+
+    const existingProduct = prevCart.find(
+      (item) => item.id === product.id
+    );
+
+    if (existingProduct) {
+
+      return prevCart.map((item) =>
+
+        item.id === product.id
+
+          ? {
+              ...item,
+              quantity: item.quantity + quantity,
+            }
+
+          : item
+
       );
 
-      if (existingProduct) {
-        return prevCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
-      }
+    }
 
-      return [...prevCart, { ...product, quantity }];
-    });
+    return [
+      ...prevCart,
+      {
+        ...product,
+        quantity,
+      },
+    ];
 
-    toast.success(`${quantity} × ${product.name} added to cart`, {
-      id: `cart-add-${product.id}`,
-    });
+  });
+
+  // Record authenticated customer interaction
+
+  if (userId) {
+
+    void recordInteraction(
+      product.id,
+      "cart"
+    );
+
   }
+
+  toast.success(
+    `${quantity} × ${product.name} added to cart`,
+    {
+      id: `cart-add-${product.id}`,
+    }
+  );
+
+}
 
   // Remove product from cart
   function removeFromCart(productId) {
@@ -147,34 +187,63 @@ function ShopProvider({ children, userId = null }) {
 
   // Toggle wishlist
   function toggleWishlist(product) {
-    const alreadyExists = wishlist.some(
+
+  const alreadyExists = wishlist.some(
+    (item) => item.id === product.id
+  );
+
+  setWishlist((prevWishlist) => {
+
+    const isPresent = prevWishlist.some(
       (item) => item.id === product.id
     );
 
-    setWishlist((prevWishlist) => {
-      const isPresent = prevWishlist.some(
-        (item) => item.id === product.id
+    if (isPresent) {
+
+      return prevWishlist.filter(
+        (item) => item.id !== product.id
       );
 
-      if (isPresent) {
-        return prevWishlist.filter((item) => item.id !== product.id);
-      }
+    }
 
-      return [...prevWishlist, product];
-    });
+    return [...prevWishlist, product];
 
-    if (alreadyExists) {
-      toast(`${product.name} removed from wishlist`, {
+  });
+
+  if (alreadyExists) {
+
+    toast(
+      `${product.name} removed from wishlist`,
+      {
         icon: "💔",
         id: `wishlist-${product.id}`,
-      });
-    } else {
-      toast(`${product.name} added to wishlist`, {
+      }
+    );
+
+  } else {
+
+    // Record wishlist additions only
+
+    if (userId) {
+
+      void recordInteraction(
+        product.id,
+        "wishlist"
+      );
+
+    }
+
+    toast(
+      `${product.name} added to wishlist`,
+      {
         icon: "❤️",
         id: `wishlist-${product.id}`,
-      });
-    }
+      }
+    );
+
   }
+
+}
 
   function isWishlisted(productId) {
     return wishlist.some((item) => item.id === productId);

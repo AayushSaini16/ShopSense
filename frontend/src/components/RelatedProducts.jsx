@@ -1,28 +1,83 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 
 import { Sparkles } from "lucide-react";
 
 import ProductCard from "./ProductCard.jsx";
 
-import products from "../data/products.js";
-
-import getRelatedProducts from "../utils/getRelatedProducts.js";
+import {
+  getSimilarProducts,
+} from "../services/recommendationService.js";
 
 
 function RelatedProducts({ currentProduct }) {
 
-  const relatedProducts = useMemo(() => {
+  const [result, setResult] = useState(null);
 
-    return getRelatedProducts(
-      currentProduct,
-      products,
-      4
-    );
-
-  }, [currentProduct]);
+  const productId = currentProduct?.id;
 
 
-  if (relatedProducts.length === 0) {
+  useEffect(() => {
+
+    if (!productId) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function loadRecommendations() {
+
+      try {
+
+        const response = await getSimilarProducts(
+          productId,
+          4,
+          controller.signal
+        );
+
+        if (!controller.signal.aborted) {
+
+          setResult({
+            productId,
+            items: response.items,
+          });
+
+        }
+
+      } catch (error) {
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        console.warn(
+          "Unable to load related products:",
+          error.message
+        );
+
+        setResult({
+          productId,
+          items: [],
+        });
+
+      }
+
+    }
+
+    loadRecommendations();
+
+    return () => {
+      controller.abort();
+    };
+
+  }, [productId]);
+
+
+  if (!productId || result?.productId !== productId) {
+    return null;
+  }
+
+
+  if (!result.items.length) {
     return null;
   }
 
@@ -48,13 +103,15 @@ function RelatedProducts({ currentProduct }) {
 
       <p className="text-gray-500 mb-7">
 
-        Explore products related to this item.
+        Discover products similar to this item.
 
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+      >
 
-        {relatedProducts.map((product) => (
+        {result.items.map((product) => (
 
           <ProductCard
             key={product.id}
@@ -70,5 +127,6 @@ function RelatedProducts({ currentProduct }) {
   );
 
 }
+
 
 export default RelatedProducts;
