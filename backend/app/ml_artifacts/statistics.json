@@ -1,0 +1,9 @@
+{
+  "customers": 3970,
+  "products": 3607,
+  "interactions": 220880,
+  "sparsity": 98.46,
+  "latent_factors": 64,
+  "vocabulary_size": 8298,
+  "explained_variance": 42.08
+}

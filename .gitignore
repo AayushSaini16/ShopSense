@@ -94,3 +94,8 @@ coverage.xml
 # Allow environment templates
 !.env.docker.example
 !.env.example
+
+# Recommendation Lab inference artifacts
+!backend/app/ml_artifacts/
+!backend/app/ml_artifacts/*.npz
+!backend/app/ml_artifacts/*.json

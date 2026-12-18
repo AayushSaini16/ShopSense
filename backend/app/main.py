@@ -14,6 +14,8 @@ from app.api.interactions import (
     router as interaction_router,
 )
 
+from app.api.lab import router as lab_router
+
 
 app = FastAPI(
     title="ShopSense API",
@@ -75,6 +77,13 @@ app.include_router(
 
 app.include_router(
     interaction_router,
+    prefix="/api/v1",
+)
+
+# ML Recommendation Lab
+
+app.include_router(
+    lab_router,
     prefix="/api/v1",
 )
 
