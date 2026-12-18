@@ -63,3 +63,18 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Machine Learning
+ml/.venv/
+ml/data/raw/
+ml/data/processed/
+ml/models/
+ml/.ipynb_checkpoints/
+
+# Serialized models
+*.pkl
+*.joblib
+*.npz
+
+# Jupyter
+**/.ipynb_checkpoints/
