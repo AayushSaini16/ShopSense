@@ -20,8 +20,11 @@ import Profile from "./pages/Profile.jsx";
 
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
-import RecommendationLab from "./pages/RecommendationLab.jsx";
+const RecommendationLab = lazy(
+  () => import("./pages/RecommendationLab.jsx")
+);
 
+import { lazy, Suspense } from "react";
 
 function App() {
 
@@ -86,9 +89,27 @@ function App() {
           />
 
           <Route
-            path="/recommendation-lab"
-            element={<RecommendationLab />}
+  path="/recommendation-lab"
+  element={
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+
+          <div
+            className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
           />
+
+          <p className="text-sm font-medium text-gray-600">
+            Loading Recommendation Lab...
+          </p>
+
+        </div>
+      }
+    >
+      <RecommendationLab />
+    </Suspense>
+  }
+/>
 
           <Route
             path="/products/:id"
